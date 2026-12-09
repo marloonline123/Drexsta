@@ -41,7 +41,7 @@ class JobPostingController extends BaseController
 
         $postings = $query->latest()->paginate(9)->withQueryString();
 
-        return Inertia::render('Public/JobPostings/Index', [
+        return Inertia::render('public/job-postings/index', [
             'postings' => JobPostingResource::collection($postings),
             'company' => $company,
             'departments' => $company->departments()->get(['id', 'name']),
@@ -62,7 +62,7 @@ class JobPostingController extends BaseController
 
         $jobPosting->load(['company', 'jobRequisition.department', 'jobRequisition.jobTitle', 'employmentType']);
 
-        return Inertia::render('Public/JobPostings/Show', [
+        return Inertia::render('public/job-postings/show', [
             'posting' => JobPostingResource::make($jobPosting)->resolve(),
         ]);
     }
@@ -72,7 +72,7 @@ class JobPostingController extends BaseController
      */
     public function apply(Company $company, JobPosting $jobPosting)
     {
-        return Inertia::render('Public/JobPostings/Apply', [
+        return Inertia::render('public/job-postings/apply', [
             'posting' => JobPostingResource::make($jobPosting)->resolve(),
             'company' => $company,
         ]);
@@ -83,7 +83,7 @@ class JobPostingController extends BaseController
      */
     public function applicationSuccess(Company $company, JobPosting $jobPosting, string $applicationNumber)
     {
-        return Inertia::render('Public/JobPostings/ApplicationSuccess', [
+        return Inertia::render('public/job-postings/application-success', [
             'posting' => JobPostingResource::make($jobPosting)->resolve(),
             'company' => $company,
             'applicationNumber' => $applicationNumber,
@@ -152,7 +152,7 @@ class JobPostingController extends BaseController
             abort(403, 'This application cannot be edited.');
         }
 
-        return Inertia::render('Public/JobPostings/EditApplication', [
+        return Inertia::render('public/job-postings/edit-application', [
             'application' => $application,
             'posting' => $application->jobPosting,
         ]);

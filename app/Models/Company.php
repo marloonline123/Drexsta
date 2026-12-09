@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Enums\CompanyUserRole;
 use App\Traits\GlobalScopes\HasActiveScope;
 use App\Traits\GlobalScopes\HasFilterByScope;
 use App\Traits\GlobalScopes\HasSearchScope;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -24,26 +26,56 @@ class Company extends Model
         'description',
         'logo_path',
         'is_active',
+        'onboarding_step',
+        'onboarding_completed_at',
+        'created_by',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_active' => 'boolean',
+            'onboarding_step' => 'integer',
+            'onboarding_completed_at' => 'datetime',
+        ];
+    }
 
     public function getRouteKeyName(): string
     {
         return 'slug';
     }
 
-    public function owner(): ?User
+    public function isOnboardingComplete(): bool
     {
-        return $this->users()->where('company_user.role', 'owner')->first();
+        return $this->onboarding_completed_at !== null;
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     public function users(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'company_user')->using(CompanyUser::class)->withPivot('role');
+        return $this->belongsToMany(User::class, 'company_user')
+            ->using(CompanyUser::class)
+            ->withPivot(['role', 'is_active', 'joined_at', 'left_at'])
+            ->withTimestamps();
+    }
+
+    public function managers(): BelongsToMany
+    {
+        return $this->users()->where('company_user.role', CompanyUserRole::MANAGER->value);
+    }
+
+    public function owner(): ?User
+    {
+        return $this->managers()->first();
     }
 
     public function employees(): BelongsToMany
     {
-        return $this->users()->where('company_user.role', '!=', 'owner')->using(CompanyUser::class)->withPivot('role');
+        return $this->users()->where('company_user.role', CompanyUserRole::EMPLOYEE->value);
     }
 
     public function departments(): HasMany

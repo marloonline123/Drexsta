@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\CompanyUserRole;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
@@ -25,17 +26,27 @@ class CompanyResource extends JsonResource
             'address' => $this->address,
             'description' => $this->description,
             'logo_url' => $this->logo_path
-            ? Storage::disk(config('filesystems.default'))->url($this->logo_path)
-            : null,
-            'is_active' => $this->is_active,
+                ? Storage::disk(config('filesystems.default'))->url($this->logo_path)
+                : null,
+            'is_active' => (bool) $this->is_active,
+            'onboarding_step' => $this->onboarding_step ?? 1,
+            'onboarding_completed_at' => $this->onboarding_completed_at?->toISOString(),
+            'is_onboarding_complete' => $this->onboarding_completed_at !== null,
             'employees_count' => $this->whenLoaded('employees', function () {
                 return $this->employees->count();
-            }),
-            'myRole' => $this->whenLoaded('users', function () {
-                return $this->users->firstWhere('id', request()->user()->id)?->pivot->role;
+            }, $this->employees_count ?? 0),
+            'myRole' => $this->whenLoaded('users', function () use ($request) {
+                $currentUser = $request->user();
+                if (! $currentUser) {
+                    return null;
+                }
+
+                $pivotRole = $this->users->firstWhere('id', $currentUser->id)?->pivot?->role;
+
+                return $pivotRole instanceof CompanyUserRole ? $pivotRole->value : $pivotRole;
             }),
             'myJobTitles' => $this->whenLoaded('jobTitles', function () {
-                return $this->jobTitles->map(fn($jobTitle) => [
+                return $this->jobTitles->map(fn ($jobTitle) => [
                     'id' => $jobTitle->id,
                     'title' => $jobTitle->title,
                 ]);

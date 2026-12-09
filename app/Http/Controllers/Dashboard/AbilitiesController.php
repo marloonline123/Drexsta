@@ -23,7 +23,7 @@ class AbilitiesController extends BaseController
 
         $abilitiesCollection = AbilityResource::collection($abilities);
 
-        return Inertia::render('Dashboard/Abilities/Index', [
+        return Inertia::render('dashboard/abilities/index', [
             'abilities' => $abilitiesCollection,
         ]);
     }

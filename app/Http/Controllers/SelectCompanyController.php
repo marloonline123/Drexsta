@@ -10,8 +10,12 @@ class SelectCompanyController extends Controller
 {
     public function select()
     {
-        $companies = request()->user()->companies()->with('jobTitles', 'users')->active(column: 'companies.is_active')->get();
-        return inertia('SelectCompany', [
+        $companies = request()->user()->companies()
+            ->whereNotNull('companies.onboarding_completed_at')
+            ->with('jobTitles', 'users')
+            ->active(column: 'companies.is_active')
+            ->get();
+        return inertia('select-company', [
             'companies' => CompanyResource::collection($companies)->resolve(),
         ]);
     }

@@ -84,7 +84,7 @@ class HrSeeder extends Seeder
                 DB::table('contract_compensation')->insert([
                     'company_id' => $company->id,
                     'contract_id' => $contractId,
-                    'base_salary' => $user->pivot->role === 'owner' ? 120000.00 : rand(50000, 90000),
+                    'base_salary' => ($user->pivot->role instanceof \App\Enums\CompanyUserRole ? $user->pivot->role->value : $user->pivot->role) === \App\Enums\CompanyUserRole::MANAGER->value ? 120000.00 : rand(50000, 90000),
                     'payment_schedule' => 'monthly',
                     'created_at' => now(),
                     'updated_at' => now(),

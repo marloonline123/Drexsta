@@ -35,7 +35,7 @@ class EmployeeActionsController extends BaseController
         // Get all roles for the current company
         $roles = $company->roles()->get();
 
-        return Inertia::render('Dashboard/Employees/AssignRoles', [
+        return Inertia::render('dashboard/employees/assign-roles', [
             'employee' => (new EmployeeResource($employee))->resolve(),
             'roles' => RoleResource::collection($roles)->resolve(),
         ]);
@@ -56,7 +56,7 @@ class EmployeeActionsController extends BaseController
         // Get all abilities for the current company
         $abilities = $company->abilities()->get();
 
-        return Inertia::render('Dashboard/Employees/AssignAbilities', [
+        return Inertia::render('dashboard/employees/assign-abilities', [
             'employee' => (new EmployeeResource($employee))->resolve(),
             'abilities' => AbilityResource::collection($abilities)->resolve(),
         ]);
@@ -77,7 +77,7 @@ class EmployeeActionsController extends BaseController
         // Get all abilities for the current company
         $departments = $company->departments()->active(column: 'departments.is_active')->get();
 
-        return Inertia::render('Dashboard/Employees/AssignDepartments', [
+        return Inertia::render('dashboard/employees/assign-departments', [
             'employee' => (new EmployeeResource($employee))->resolve(),
             'departments' => DepartmentResource::collection($departments)->resolve(),
         ]);
@@ -98,7 +98,7 @@ class EmployeeActionsController extends BaseController
         // Get all abilities for the current company
         $jobTitles = $company->jobTitles()->active(column: 'job_titles.is_active')->get();
 
-        return Inertia::render('Dashboard/Employees/AssignJobTitles', [
+        return Inertia::render('dashboard/employees/assign-job-titles', [
             'employee' => (new EmployeeResource($employee))->resolve(),
             'jobTitles' => JobTitleResource::collection($jobTitles)->resolve(),
         ]);

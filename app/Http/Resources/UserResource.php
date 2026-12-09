@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\CompanyUserRole;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
@@ -26,11 +27,18 @@ class UserResource extends JsonResource
                 : null,
             'department_role' => $this->when(
                 isset($this->pivot),
-                fn() => $this->pivot->role
+                function () {
+                    $role = $this->pivot->role ?? null;
+
+                    return $role instanceof CompanyUserRole ? $role->value : $role;
+                }
             ),
             'activeCompany' => $this->whenLoaded('activeCompany', new CompanyResource($this->activeCompany)),
             'roles' => $this->whenLoaded('roles', RoleResource::collection($this->roles)),
-            'permissions' => $this->whenLoaded('permissions', PermissionResource::collection($this->getAllPermissions())),
+            'permissions' => $this->when(
+                $this->relationLoaded('permissions') || $this->relationLoaded('roles'),
+                fn () => PermissionResource::collection($this->getSystemAndCompanyPermissions())
+            ),
             'joined_at' => $this->created_at?->format('Y-m-d'),
         ];
     }

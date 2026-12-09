@@ -3,6 +3,7 @@
 use App\Http\Controllers\Dashboard\AbilitiesController;
 use App\Http\Controllers\Dashboard\ApprovalPolicyController;
 use App\Http\Controllers\Dashboard\CompanyController;
+use App\Http\Controllers\Dashboard\CompanyOnboardingController;
 use App\Http\Controllers\Dashboard\DepartmentController;
 use App\Http\Controllers\Dashboard\Employee\EmployeeActionsController;
 use App\Http\Controllers\Dashboard\Employee\EmployeeExcelController;
@@ -33,9 +34,27 @@ use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
+Route::get('/sys', function () {
+      return  system_permissions('companies')->create;
+     
+});
 Route::redirect('/', '/dashboard')->name('home');
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'verified', 'onboardingComplete'])->group(function () {
+    // Multi-step Company Onboarding Wizard (Navbar-only, does not require hasActiveCompany)
+    Route::prefix('companies/onboarding')->name('companies.onboarding.')->group(function () {
+        Route::get('pending', [CompanyOnboardingController::class, 'pending'])->name('pending');
+        Route::post('company/{company?}', [CompanyOnboardingController::class, 'saveCompany'])->name('save-company');
+        Route::put('{company}/roles', [CompanyOnboardingController::class, 'saveRoles'])->name('save-roles');
+        Route::put('{company}/departments', [CompanyOnboardingController::class, 'saveDepartments'])->name('save-departments');
+        Route::put('{company}/employment-types', [CompanyOnboardingController::class, 'saveEmploymentTypes'])->name('save-employment-types');
+        Route::put('{company}/job-titles', [CompanyOnboardingController::class, 'saveJobTitles'])->name('save-job-titles');
+        Route::put('{company}/abilities', [CompanyOnboardingController::class, 'saveAbilities'])->name('save-abilities');
+        Route::put('{company}/approval-policies', [CompanyOnboardingController::class, 'saveApprovalPolicies'])->name('save-approval-policies');
+        Route::post('{company}/complete', [CompanyOnboardingController::class, 'complete'])->name('complete');
+        Route::get('{company?}', [CompanyOnboardingController::class, 'show'])->name('show');
+    });
+
     Route::prefix('dashboard')->name('dashboard.')->middleware('hasActiveCompany')->group(function () {
 
         Route::get('roles/permissions', [RolesController::class, 'permissions'])->name('roles.permissions');
@@ -109,7 +128,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('profile/payment-data', [ProfileController::class, 'editPaymentData'])->name('profile.payment-data.edit');
         Route::patch('profile/payment-data', [ProfileController::class, 'updatePaymentData'])->name('profile.payment-data.update');
         Route::get('profile/appearance', function () {
-            return Inertia::render('Profile/Appearance');
+            return Inertia::render('profile/appearance');
         })->name('profile.appearance');
 
         // Employee Pages

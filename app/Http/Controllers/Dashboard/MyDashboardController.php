@@ -29,7 +29,7 @@ class MyDashboardController extends BaseController
         // Quick actions
         $quickActions = $this->getQuickActions($user);
 
-        return Inertia::render('Dashboard/Dashboard', [
+        return Inertia::render('dashboard/dashboard', [
             'personalStats' => $personalStats,
             'roleStats' => $roleStats,
             'recentActivities' => $recentActivities,

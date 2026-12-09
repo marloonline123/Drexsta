@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@100;200;300;400;500;600;700;800;900&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@200;300;400;500;600;700;800;900&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&display=swap');
@@ -12,7 +13,7 @@
 
 @theme {
     --font-sans:
-        'Instrument Sans', 'Noto Sans Arabic', 'Cairo', 'Amiri', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+        'Plus Jakarta Sans', 'Noto Sans Arabic', 'Cairo', 'Amiri', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -60,77 +61,130 @@
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
+
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 :root {
-    --background: oklch(0.99 0.005 270);
-    --foreground: oklch(0.20 0.01 270);
-    --card: oklch(0.98 0.01 270);
-    --card-foreground: oklch(0.20 0.01 270);
-    --popover: oklch(0.98 0.01 270);
-    --popover-foreground: oklch(0.20 0.01 270);
-    --primary: oklch(0.55 0.22 280); /* Vibrant Purple */
-    --primary-foreground: oklch(0.99 0.005 270);
-    --secondary: oklch(0.95 0.04 290); /* Light Purple tint */
-    --secondary-foreground: oklch(0.30 0.08 280);
-    --muted: oklch(0.96 0.01 270);
-    --muted-foreground: oklch(0.50 0.02 270);
-    --accent: oklch(0.68 0.18 270); /* Purple accent */
-    --accent-foreground: oklch(0.99 0.005 270);
-    --destructive: oklch(0.60 0.20 20); /* Red for errors */
-    --destructive-foreground: oklch(0.99 0.005 270);
-    --border: oklch(0.90 0.01 270);
-    --input: oklch(0.92 0.01 270);
-    --ring: oklch(0.55 0.22 280);
-    --chart-1: oklch(0.55 0.22 280); /* Purple */
-    --chart-2: oklch(0.65 0.18 270); /* Light Purple */
-    --chart-3: oklch(0.50 0.20 290); /* Deep Purple */
-    --chart-4: oklch(0.70 0.15 280); /* Bright Purple */
-    --chart-5: oklch(0.60 0.18 275); /* Mid Purple */
-    --radius: 0.625rem;
-    --sidebar: oklch(0.97 0.01 270);
-    --sidebar-foreground: oklch(0.25 0.02 270);
-    --sidebar-primary: oklch(0.55 0.22 280);
-    --sidebar-primary-foreground: oklch(0.99 0.005 270);
-    --sidebar-accent: oklch(0.95 0.04 290);
-    --sidebar-accent-foreground: oklch(0.30 0.08 280);
-    --sidebar-border: oklch(0.90 0.01 270);
-    --sidebar-ring: oklch(0.55 0.22 280);
+    /* ══════════════════════════════════════════════════════════════════
+       TRUE ENTERPRISE EXECUTIVE SYSTEM — LIGHT MODE
+       Style: Monochromatic Carbon, Titanium & Architectural Slate
+       Inspired by: Stripe, Linear, Palantir Foundry, Workday Enterprise
+       ══════════════════════════════════════════════════════════════════ */
+
+    /* Pristine, high-legibility canvas */
+    --background: oklch(0.985 0.002 245);       /* #F8FAFC neutral cool slate canvas */
+    --foreground: oklch(0.14 0.015 250);        /* #0F172A authoritative dark charcoal slate */
+    
+    /* Solid, elevated surfaces */
+    --card: oklch(1 0 0);                       /* #FFFFFF pure crisp white */
+    --card-foreground: oklch(0.14 0.015 250);
+    
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.14 0.015 250);
+
+    /* Primary: Authoritative Executive Carbon / Deep Slate (#0F172A) */
+    --primary: oklch(0.14 0.015 250);           /* Solid Deep Slate #0F172A */
+    --primary-foreground: oklch(0.99 0 0);      /* #FFFFFF crisp white */
+
+    /* Secondary: Steel Slate */
+    --secondary: oklch(0.96 0.003 245);        /* #F1F5F9 */
+    --secondary-foreground: oklch(0.25 0.015 250); /* #1E293B */
+
+    /* Neutral Muted Fields & Labels */
+    --muted: oklch(0.96 0.003 245);             /* #F1F5F9 */
+    --muted-foreground: oklch(0.48 0.01 250);   /* #64748B precise typography */
+
+    /* Subtle hover accent */
+    --accent: oklch(0.95 0.004 245);            /* #F1F5F9 */
+    --accent-foreground: oklch(0.14 0.015 250); /* #0F172A */
+
+    /* Destructive: Institutional Crimson */
+    --destructive: oklch(0.55 0.18 25);         /* #DC2626 */
+    --destructive-foreground: oklch(0.99 0 0);
+
+    /* Hairline borders — crisp, razor-sharp architectural grid */
+    --border: oklch(0.915 0.004 245);           /* #E2E8F0 */
+    --input: oklch(0.915 0.004 245);
+    --ring: oklch(0.14 0.015 250 / 0.25);       /* Discrete dark focus ring */
+
+    /* Enterprise Financial & Operations Charts */
+    --chart-1: oklch(0.25 0.015 250);           /* Carbon Slate */
+    --chart-2: oklch(0.52 0.14 155);            /* Muted Institutional Emerald */
+    --chart-3: oklch(0.58 0.14 240);            /* Steel Blue */
+    --chart-4: oklch(0.65 0.14 65);             /* Amber Gold */
+    --chart-5: oklch(0.45 0.01 250);            /* Neutral Slate */
+
+    --radius: 0.5rem;                           /* 8px disciplined enterprise corners */
+
+    /* Executive Architectural Sidebar — Light */
+    --sidebar: oklch(0.98 0.002 245);           /* Crisp architectural tone */
+    --sidebar-foreground: oklch(0.25 0.015 250);/* Slate text */
+    --sidebar-primary: oklch(0.14 0.015 250);   /* Carbon Slate */
+    --sidebar-primary-foreground: oklch(0.99 0 0);
+    --sidebar-accent: oklch(0.935 0.003 245);
+    --sidebar-accent-foreground: oklch(0.14 0.015 250);
+    --sidebar-border: oklch(0.915 0.004 245);
+    --sidebar-ring: oklch(0.14 0.015 250 / 0.25);
 }
 
 .dark {
-    --background: oklch(0.08 0.01 270);
-    --foreground: oklch(0.92 0.01 270);
-    --card: oklch(18.144% 0.03917 275.044);
-    --card-foreground: oklch(0.92 0.01 270);
-    --popover: oklch(0.10 0.02 270);
-    --popover-foreground: oklch(0.92 0.01 270);
-    --primary: oklch(0.70 0.24 280); /* Bright Purple for dark mode */
-    --primary-foreground: oklch(0.08 0.01 270);
-    --secondary: oklch(0.20 0.08 290); /* Dark Purple tint */
-    --secondary-foreground: oklch(0.88 0.02 270);
-    --muted: oklch(0.18 0.02 270);
-    --muted-foreground: oklch(0.65 0.02 270);
-    --accent: oklch(0.75 0.20 270); /* Bright Purple accent */
-    --accent-foreground: oklch(0.08 0.01 270);
-    --destructive: oklch(0.65 0.22 25); /* Bright Red for errors */
-    --destructive-foreground: oklch(0.92 0.01 270);
-    --border: oklch(0.22 0.02 270);
-    --input: oklch(0.20 0.02 270);
-    --ring: oklch(0.70 0.24 280);
-    --chart-1: oklch(0.70 0.24 280); /* Bright Purple */
-    --chart-2: oklch(0.75 0.20 270); /* Light Purple */
-    --chart-3: oklch(0.65 0.22 290); /* Deep Purple */
-    --chart-4: oklch(0.80 0.18 280); /* Very Light Purple */
-    --chart-5: oklch(0.72 0.20 275); /* Mid Purple */
-    --sidebar: oklch(16.888% 0.04174 274.638);
-    --sidebar-foreground: oklch(0.88 0.02 270);
-    --sidebar-primary: oklch(0.70 0.24 280);
-    --sidebar-primary-foreground: oklch(0.08 0.01 270);
-    --sidebar-accent: oklch(0.20 0.08 290);
-    --sidebar-accent-foreground: oklch(0.88 0.02 270);
-    --sidebar-border: oklch(0.22 0.02 270);
-    --sidebar-ring: oklch(0.70 0.24 280);
+    /* ══════════════════════════════════════════════════════════════════
+       TRUE ENTERPRISE EXECUTIVE SYSTEM — DARK MODE
+       Style: Monochromatic Graphite, Obsidian & Pure Contrast
+       ══════════════════════════════════════════════════════════════════ */
+    --background: oklch(0.11 0.01 250);         /* #0B0F17 deep graphite foundation */
+    --foreground: oklch(0.97 0.002 245);        /* #F8FAFC crisp white text */
+    
+    --card: oklch(0.14 0.012 250);              /* #111827 solid architectural card */
+    --card-foreground: oklch(0.97 0.002 245);
+    
+    --popover: oklch(0.14 0.012 250);
+    --popover-foreground: oklch(0.97 0.002 245);
+
+    /* Primary in Dark: Crisp High-Contrast White */
+    --primary: oklch(0.97 0.002 245);           /* #F8FAFC high-contrast primary */
+    --primary-foreground: oklch(0.11 0.01 250); /* #0B0F17 */
+
+    /* Secondary */
+    --secondary: oklch(0.18 0.01 250);          /* #1E293B */
+    --secondary-foreground: oklch(0.92 0.002 245);
+
+    /* Muted */
+    --muted: oklch(0.18 0.01 250);
+    --muted-foreground: oklch(0.60 0.008 250);  /* #94A3B8 */
+
+    /* Accent */
+    --accent: oklch(0.19 0.01 250);
+    --accent-foreground: oklch(0.97 0.002 245);
+
+    /* Destructive */
+    --destructive: oklch(0.60 0.18 25);
+    --destructive-foreground: oklch(0.99 0 0);
+
+    /* Hairline borders */
+    --border: oklch(0.20 0.01 250);             /* #1E293B fine boundary */
+    --input: oklch(0.20 0.01 250);
+    --ring: oklch(0.97 0.002 245 / 0.3);
+
+    /* Charts */
+    --chart-1: oklch(0.92 0.002 245);           /* Crisp White */
+    --chart-2: oklch(0.65 0.14 155);            /* Muted Emerald */
+    --chart-3: oklch(0.68 0.14 240);            /* Steel Slate Blue */
+    --chart-4: oklch(0.72 0.14 65);             /* Muted Gold */
+    --chart-5: oklch(0.60 0.008 250);           /* Cool Gray */
+
+    /* Executive Architectural Sidebar — Dark */
+    --sidebar: oklch(0.09 0.01 250);            /* Ultra deep charcoal #070A10 */
+    --sidebar-foreground: oklch(0.90 0.005 250);
+    --sidebar-primary: oklch(0.97 0.002 245);
+    --sidebar-primary-foreground: oklch(0.11 0.01 250);
+    --sidebar-accent: oklch(0.16 0.01 250);
+    --sidebar-accent-foreground: oklch(0.97 0.002 245);
+    --sidebar-border: oklch(0.17 0.01 250);
+    --sidebar-ring: oklch(0.97 0.002 245 / 0.3);
 }
 
 @layer base {
@@ -139,23 +193,33 @@
     }
 
     body {
-        @apply bg-background text-foreground;
+        @apply bg-background text-foreground antialiased selection:bg-foreground/10 selection:text-foreground;
+        font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+        letter-spacing: -0.011em;
     }
-    
-    /* RTL Support - Simplified and focused approach */
+
+    /* Tactile button feedback (Emil design engineering philosophy) */
+    button:active:not(:disabled),
+    [role="button"]:active:not([aria-disabled="true"]) {
+        transform: scale(0.985);
+        transition: transform 100ms var(--ease-out, ease-out);
+    }
+
+    /* RTL Support - Clean and natural */
     [dir="rtl"] {
         direction: rtl;
-        font-family: 'Noto Sans Arabic', 'Cairo', 'Amiri', ui-sans-serif, system-ui, sans-serif;
+        font-family: 'Plus Jakarta Sans', 'Noto Sans Arabic', 'Cairo', 'Amiri', ui-sans-serif, system-ui, sans-serif;
         text-rendering: optimizeLegibility;
         -webkit-font-feature-settings: "liga", "kern";
         font-feature-settings: "liga", "kern";
+        letter-spacing: normal;
     }
     
     [dir="ltr"] {
         direction: ltr;
     }
     
-    /* Essential RTL text alignment */
+    /* RTL text alignment */
     [dir="rtl"] .text-left {
         text-align: right !important;
     }
@@ -164,12 +228,12 @@
         text-align: left !important;
     }
     
-    /* Essential RTL flex direction */
+    /* RTL flex direction helpers */
     [dir="rtl"] .flex-row {
         flex-direction: row-reverse;
     }
     
-    /* Essential RTL spacing */
+    /* RTL spacing */
     [dir="rtl"] .space-x-2 > :not([hidden]) ~ :not([hidden]),
     [dir="rtl"] .space-x-4 > :not([hidden]) ~ :not([hidden]) {
         --tw-space-x-reverse: 1;
@@ -185,30 +249,13 @@
         margin-left: auto !important;
     }
     
-    /* Simplified RTL sidebar positioning - only essential rules */
-    [dir="rtl"] [data-sidebar="sidebar"] {
-        right: 0;
-        left: auto;
-    }
-    
-    /* Ensure content remains visible and properly sized in RTL */
-    [dir="rtl"] [data-slot="sidebar-inset"] {
-        width: 100%;
-        min-width: 0;
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        overflow-x: hidden;
-    }
-    
-    /* RTL breadcrumb separator */
+    /* Smooth RTL breadcrumb separator */
     [dir="rtl"] [data-slot="breadcrumb-separator"] svg {
         transform: rotate(180deg);
     }
     
-    /* Prevent horizontal overflow */
-    [dir="rtl"] body {
+    /* Prevent accidental horizontal overflow */
+    body {
         overflow-x: hidden;
     }
-    
 }

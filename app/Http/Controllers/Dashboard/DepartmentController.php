@@ -31,7 +31,7 @@ class DepartmentController extends BaseController
         $activeDepartmentsCount = $company?->departments()->active()->count();
         $departments = DepartmentResource::collection($departments)->additional(['meta' => ['employees_count' => $company?->employees()->count(), 'active_departments_count' => $activeDepartmentsCount]]);
 
-        return Inertia::render('Dashboard/Departments/Index', [
+        return Inertia::render('dashboard/departments/index', [
             'departments' => $departments,
         ]);
     }
@@ -45,7 +45,7 @@ class DepartmentController extends BaseController
         $user = Auth::user();
         $employees = $user->activeCompany?->users()->get() ?? [];
 
-        return Inertia::render('Dashboard/Departments/Create', [
+        return Inertia::render('dashboard/departments/create', [
             'employees' => UserResource::collection($employees)->resolve(),
         ]);
     }
@@ -58,7 +58,7 @@ class DepartmentController extends BaseController
         $this->authorize('create', Department::class);
         $user = Auth::user();
         $data = $request->validated();
-        $data['slug'] = generateSlug($data['name']);
+        $data['slug'] = normalizeIdentifier($data['name']);
         $department = Department::create($data);
         $department->employees()->attach($data['manager_id'], ['role' => 'manager']);
 
@@ -74,7 +74,7 @@ class DepartmentController extends BaseController
     {
         $this->authorize('view', $department);
         $department->load('managerRelation', 'employees');
-        return Inertia::render('Dashboard/Departments/Show', [
+        return Inertia::render('dashboard/departments/show', [
             'department' => (new DepartmentResource($department))->resolve(),
         ]);
     }
@@ -89,7 +89,7 @@ class DepartmentController extends BaseController
         $department->load('managerRelation', 'employees');
         $employees = $user->activeCompany?->users()->get() ?? [];
 
-        return Inertia::render('Dashboard/Departments/Edit', [
+        return Inertia::render('dashboard/departments/edit', [
             'department' => (new DepartmentResource($department))->resolve(),
             'employees' => UserResource::collection($employees)->resolve()
         ]);

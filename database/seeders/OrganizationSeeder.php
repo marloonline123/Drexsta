@@ -63,8 +63,12 @@ class OrganizationSeeder extends Seeder
             foreach ($users as $index => $user) {
                 $pivotData = ['company_id' => $company->id];
 
-                // If it's an owner, make them CEO and assign to all departments but specific one if possible
-                if ($user->pivot->role === 'owner') {
+                $pivotRole = $user->pivot->role instanceof \App\Enums\CompanyUserRole
+                    ? $user->pivot->role->value
+                    : $user->pivot->role;
+
+                // If it's a manager, make them CEO and assign to Finance department
+                if ($pivotRole === \App\Enums\CompanyUserRole::MANAGER->value) {
                     $user->jobTitles()->syncWithoutDetaching([$jobTitles['CEO']->id => $pivotData]);
                     // CEO might not be in a specific department, but let's assign to Finance
                     $user->departments()->syncWithoutDetaching([

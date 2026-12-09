@@ -2,34 +2,37 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Enums\CompanyUserRole;
 use App\Events\CompanyCreated;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\CompanyRequest;
 use App\Http\Resources\CompanyResource;
 use App\Models\Company;
 use App\Services\Shared\FileService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Response;
 
 class CompanyController extends BaseController
 {
-    public function __construct(protected FileService $fileService)
-    {
-    }
+    public function __construct(protected FileService $fileService) {}
 
     /**
-     * Display a listing of the companies.
-     *
-     * @return \Inertia\Response
+     * Display a listing of the companies (including incomplete onboarding drafts).
      */
     public function index(): Response
     {
         $this->authorize('viewAny', Company::class);
         $user = Auth::user();
-        $companies = $user->ownedCompanies()
+
+        $companies = Company::query()
+            ->where(function ($query) use ($user) {
+                $query->whereHas('managers', fn ($m) => $m->where('users.id', $user->id))
+                    ->orWhere('created_by', $user->id);
+            })
             ->with('employees')
             ->search(request('search'), ['name', 'industry', 'email', 'phone'])
-            ->filterBy('companies.is_active', request()->has('status') ? request('status') === 'active' : null)
+            ->filterBy('companies.is_active', request()->has('status') && request('status') !== 'all' ? request('status') === 'active' : null)
             ->latest()
             ->paginate(12)
             ->withQueryString();
@@ -39,39 +42,46 @@ class CompanyController extends BaseController
             ->get()
             ->sum('employees_count');
 
-        $companies = CompanyResource::collection($companies)->additional(['meta' => ['employees_count' => $employeesCount]]);
+        $companiesResource = CompanyResource::collection($companies)
+            ->additional(['meta' => ['employees_count' => $employeesCount]]);
+
         return inertia()->render('Dashboard/Companies/Index', [
-            'companies' => $companies,
+            'companies' => $companiesResource,
         ]);
     }
 
     /**
-     * Render the company creation form.
-     *
-     * @return \Inertia\Response
+     * Redirect company creation to the multi-step onboarding wizard.
      */
-    public function create(): Response
+    public function create(): RedirectResponse
     {
         $this->authorize('create', Company::class);
-        return inertia()->render('Dashboard/Companies/Create');
+
+        return to_route('companies.onboarding.show');
     }
 
     /**
      * Store a newly created Company.
-     *
-     * @param \App\Http\Requests\Admin\CompanyRequest $request
-     * @return \Illuminate\Http\RedirectResponse
      */
-    public function store(CompanyRequest $request)
+    public function store(CompanyRequest $request): RedirectResponse
     {
         $this->authorize('create', Company::class);
         $data = $request->validated();
-        $data['slug'] = generateSlug($data['name']);
+        $data['slug'] = generateUniqueIdentifier(Company::class, $data['name'], fallback: 'company');
+        $data['created_by'] = Auth::id();
+        $data['onboarding_step'] = 8;
+        $data['onboarding_completed_at'] = now();
+
         if ($request->hasFile('logo_image')) {
             $data['logo_path'] = $this->fileService->storeImage($request->file('logo_image'), 'companies');
         }
+
         $company = Company::create($data);
-        $company->users()->attach(Auth::id(), ['role' => 'owner', 'created_at' => now(), 'updated_at' => now()]);
+        $company->users()->attach(Auth::id(), [
+            'role' => CompanyUserRole::MANAGER->value,
+            'is_active' => true,
+            'joined_at' => now(),
+        ]);
 
         event(new CompanyCreated($company));
 
@@ -80,47 +90,51 @@ class CompanyController extends BaseController
 
     /**
      * Display the specified company.
-     *
-     * @param \App\Models\Company $company
-     * @return \Inertia\Response
      */
-    public function show(Company $company)
+    public function show(Company $company): Response|RedirectResponse
     {
         $this->authorize('view', $company);
+
+        if (! $company->isOnboardingComplete() && Auth::user()?->can('update', $company)) {
+            return to_route('companies.onboarding.show', $company);
+        }
+
         $company->load('employees');
+
         return inertia()->render('Dashboard/Companies/Show', [
-            'company' => CompanyResource::make($company)->resolve()
+            'company' => CompanyResource::make($company)->resolve(),
         ]);
     }
 
     /**
      * Show the form for editing the specified company.
-     *
-     * @param \App\Models\Company $company
-     * @return \Inertia\Response
+     * Redirects to onboarding wizard if company onboarding has not been completed yet.
      */
-    public function edit(Company $company)
+    public function edit(Company $company): Response|RedirectResponse
     {
         $this->authorize('update', $company);
+
+        if (! $company->isOnboardingComplete()) {
+            return to_route('companies.onboarding.show', $company);
+        }
+
         return inertia()->render('Dashboard/Companies/Edit', [
-            'company' => CompanyResource::make($company)->resolve()
+            'company' => CompanyResource::make($company)->resolve(),
         ]);
     }
 
     /**
      * Update the specified company in storage.
-     *
-     * @param \Illuminate\Http\Request $request
-     * @param \App\Models\Company $company
-     * @return \Illuminate\Http\RedirectResponse
      */
-    public function update(CompanyRequest $request, Company $company)
+    public function update(CompanyRequest $request, Company $company): RedirectResponse
     {
         $this->authorize('update', $company);
         $data = $request->validated();
+
         if ($request->hasFile('logo_image')) {
             $data['logo_path'] = $this->fileService->storeImage($request->file('logo_image'), 'companies');
         }
+
         $company->update($data);
 
         return back()->with('success', 'Company updated successfully.');
@@ -128,14 +142,12 @@ class CompanyController extends BaseController
 
     /**
      * Remove the specified company from storage.
-     *
-     * @param \App\Models\Company $company
-     * @return \Illuminate\Http\RedirectResponse
      */
-    public function destroy(Company $company)
+    public function destroy(Company $company): RedirectResponse
     {
         $this->authorize('delete', $company);
         $company->delete();
+
         return back()->with('success', 'Company deleted successfully.');
     }
 }

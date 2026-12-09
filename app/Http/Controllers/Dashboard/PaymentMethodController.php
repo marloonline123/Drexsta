@@ -20,7 +20,7 @@ class PaymentMethodController extends BaseController
         $paymentMethods = PaymentMethod::latest()
             ->paginate(10);
 
-        return Inertia::render('Dashboard/PaymentMethods/Index', [
+        return Inertia::render('dashboard/payment-methods/index', [
             'paymentMethods' => $paymentMethods,
         ]);
     }
@@ -32,7 +32,7 @@ class PaymentMethodController extends BaseController
     {
         $this->authorize('create', PaymentMethod::class);
 
-        return Inertia::render('Dashboard/PaymentMethods/Create');
+        return Inertia::render('dashboard/payment-methods/create');
     }
 
     /**
@@ -44,7 +44,7 @@ class PaymentMethodController extends BaseController
         $data = $request->validated();
         PaymentMethod::create($data + [
             'company_id' => request()->user()->active_company_id,
-            'slug' => uniqueSlug(PaymentMethod::class, $request->input('name')),
+            'slug' => generateUniqueIdentifier(PaymentMethod::class, $request->input('name')),
         ]);
 
         return redirect()->route('dashboard.payment-methods.index')
@@ -58,7 +58,7 @@ class PaymentMethodController extends BaseController
     {
         $this->authorize('view', $paymentMethod);
 
-        return Inertia::render('Dashboard/PaymentMethods/Show', [
+        return Inertia::render('dashboard/payment-methods/show', [
             'paymentMethod' => $paymentMethod,
         ]);
     }
@@ -70,7 +70,7 @@ class PaymentMethodController extends BaseController
     {
         $this->authorize('update', $paymentMethod);
 
-        return Inertia::render('Dashboard/PaymentMethods/Edit', [
+        return Inertia::render('dashboard/payment-methods/edit', [
             'paymentMethod' => $paymentMethod,
         ]);
     }
@@ -85,7 +85,7 @@ class PaymentMethodController extends BaseController
         $paymentMethod->fill($request->validated());
 
         if ($paymentMethod->isDirty('name')) {
-            $paymentMethod->slug = uniqueSlug(PaymentMethod::class, $request->input('name'));
+            $paymentMethod->slug = generateUniqueIdentifier(PaymentMethod::class, $request->input('name'), ignoreId: $paymentMethod->id);
         }
 
         $paymentMethod->save();

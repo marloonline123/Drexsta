@@ -1,10 +1,13 @@
 <?php
 
 return [
-    'main' => 'Main',
-    'administration' => 'Administration',
-    'hrm' => 'HRM',
-    'admin' => 'Admin',
+    'main' => 'Executive Overview',
+    'administration' => 'Enterprise Entities',
+    'hrm' => 'Workforce & Human Capital',
+    'talent' => 'Talent & Recruiting',
+    'governance' => 'Governance & Security',
+    'selfService' => 'Employee Self-Service',
+    'admin' => 'Administration & Security',
     'dashboard' => 'Dashboard',
     'myDashboard' => 'My Dashboard',
     'companyDashboard' => 'Company Dashboard',

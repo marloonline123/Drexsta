@@ -4,63 +4,42 @@ namespace App\Policies;
 
 use App\Models\Company;
 use App\Models\User;
-use App\Traits\Authorization\AuthorizesAdmin;
-use App\Traits\Authorization\UnAuthorizeDisabledUser;
-use Illuminate\Auth\Access\Response;
 
 class CompanyPolicy
 {
-    /**
-     * Determine whether the user can view any models.
-     */
     public function viewAny(User $user): bool
     {
-        return $user->hasPermissionTo('companies.view');
+        return $user->hasSystemOrCompanyPermission('companies.view')
+            || $user->hasSystemOrCompanyPermission('companies.create');
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
     public function view(User $user, Company $company): bool
     {
-        return $user->hasPermissionTo('companies.view');
+        return $user->hasSystemOrCompanyPermission('companies.view')
+            || $company->created_by === $user->id;
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
     public function create(User $user): bool
     {
-        return $user->hasPermissionTo('companies.create');
+        return $user->hasSystemOrCompanyPermission('companies.create');
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
     public function update(User $user, Company $company): bool
     {
-        return $user->hasPermissionTo('companies.update');
+        return $user->hasSystemOrCompanyPermission('companies.edit')
+            || (! $company->isOnboardingComplete() && $user->hasSystemOrCompanyPermission('companies.create'));
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
     public function delete(User $user, Company $company): bool
     {
-        return $user->hasPermissionTo('companies.delete');
+        return $user->hasSystemOrCompanyPermission('companies.delete');
     }
 
-    /**
-     * Determine whether the user can restore the model.
-     */
     public function restore(User $user, Company $company): bool
     {
         return false;
     }
 
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
     public function forceDelete(User $user, Company $company): bool
     {
         return false;

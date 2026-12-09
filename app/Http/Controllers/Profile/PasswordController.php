@@ -17,7 +17,7 @@ class PasswordController extends Controller
      */
     public function edit(): Response
     {
-        return Inertia::render('Profile/Password');
+        return Inertia::render('profile/password');
     }
 
     /**

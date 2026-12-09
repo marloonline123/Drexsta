@@ -28,7 +28,7 @@ class JobRequisitionController extends BaseController
         $departments = Department::all();
         $jobTitles = JobTitle::all();
 
-        return Inertia::render('Dashboard/JobRequisitions/Index', [
+        return Inertia::render('dashboard/job-requisitions/index', [
             'requisitions' => JobRequisitionResource::collection($requisitions),
             'departments' => $departments,
             'jobTitles' => $jobTitles,
@@ -46,7 +46,7 @@ class JobRequisitionController extends BaseController
         $departments = Department::all();
         $jobTitles = JobTitle::all();
 
-        return Inertia::render('Dashboard/JobRequisitions/Create', [
+        return Inertia::render('dashboard/job-requisitions/create', [
             'departments' => $departments,
             'jobTitles' => $jobTitles,
             'employmentTypes' => $company?->employmentTypes,
@@ -82,7 +82,7 @@ class JobRequisitionController extends BaseController
         $this->authorize('view', $jobRequisition);
         $jobRequisition->load(['department', 'jobTitle', 'requester', 'company', 'employmentType']);
         
-        return Inertia::render('Dashboard/JobRequisitions/Show', [
+        return Inertia::render('dashboard/job-requisitions/show', [
             'requisition' => (new JobRequisitionResource($jobRequisition))->resolve(),
         ]);
     }
@@ -99,7 +99,7 @@ class JobRequisitionController extends BaseController
         $departments = Department::all();
         $jobTitles = JobTitle::all();
 
-        return Inertia::render('Dashboard/JobRequisitions/Edit', [
+        return Inertia::render('dashboard/job-requisitions/edit', [
             'requisition' => (new JobRequisitionResource($jobRequisition))->resolve(),
             'departments' => $departments,
             'jobTitles' => $jobTitles,

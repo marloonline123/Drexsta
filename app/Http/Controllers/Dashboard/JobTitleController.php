@@ -36,7 +36,7 @@ class JobTitleController extends BaseController
         $jobTitlesCollection = JobTitleResource::collection($jobTitles)
             ->additional(['meta' => ['total_job_titles' => $totalJobTitles]]);
 
-        return Inertia::render('Dashboard/JobTitles/Index', [
+        return Inertia::render('dashboard/job-titles/index', [
             'jobTitles' => $jobTitlesCollection,
         ]);
     }
@@ -48,7 +48,7 @@ class JobTitleController extends BaseController
     {
         $this->authorize('create', JobTitle::class);
         $data = $request->validated();
-        $data['slug'] = generateSlug($data['title']);
+        $data['slug'] = normalizeIdentifier($data['title']);
         JobTitle::create($data);
 
         return back()->with('success', __('job_titles.flash.created'));

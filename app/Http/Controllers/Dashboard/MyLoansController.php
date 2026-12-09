@@ -32,7 +32,7 @@ class MyLoansController extends BaseController
             ],
         ];
 
-        return Inertia::render('Dashboard/Main/MyLoans', [
+        return Inertia::render('dashboard/main/my-loans', [
             'loans' => $loans,
         ]);
     }

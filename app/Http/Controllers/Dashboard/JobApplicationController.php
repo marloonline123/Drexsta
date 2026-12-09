@@ -23,7 +23,7 @@ class JobApplicationController extends BaseController
             ->latest()
             ->paginate(10);
 
-        return Inertia::render('Dashboard/JobApplications/Index', [
+        return Inertia::render('dashboard/job-applications/index', [
             'applications' => JobApplicationResource::collection($applications),
         ]);
     }
@@ -36,7 +36,7 @@ class JobApplicationController extends BaseController
         $this->authorize('view', $jobApplication);
         $jobApplication->load(['jobPosting', 'company']);
 
-        return Inertia::render('Dashboard/JobApplications/Show', [
+        return Inertia::render('dashboard/job-applications/show', [
             'application' => (new JobApplicationResource($jobApplication))->resolve(),
         ]);
     }

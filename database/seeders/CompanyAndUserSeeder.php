@@ -2,57 +2,61 @@
 
 namespace Database\Seeders;
 
+use App\Enums\CompanyUserRole;
 use App\Models\Company;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Spatie\Permission\PermissionRegistrar;
 
 class CompanyAndUserSeeder extends Seeder
 {
     public function run(): void
     {
-        // Company 1: TechNova Solutions
         $company1 = Company::create([
             'name' => 'TechNova Solutions',
-            'industry' => 'Software Development',
+            'industry' => 'Technology & SaaS',
             'slug' => Str::slug('TechNova Solutions'),
             'phone' => '+1-555-0198',
             'email' => 'contact@technova.com',
             'address' => '120 Innovation Drive, Silicon Valley, CA',
             'description' => 'A leading software development agency specializing in SaaS solutions.',
             'is_active' => true,
+            'onboarding_step' => 6,
+            'onboarding_completed_at' => now(),
         ]);
 
-        // Company 2: Apex Financial Services
         $company2 = Company::create([
             'name' => 'Apex Financial Services',
-            'industry' => 'Finance & Accounting',
+            'industry' => 'Finance & Banking',
             'slug' => Str::slug('Apex Financial'),
             'phone' => '+1-555-0245',
             'email' => 'hello@apexfinancial.com',
             'address' => '400 Wall Street, Suite 500, New York, NY',
             'description' => 'Providing comprehensive financial planning and corporate accounting.',
             'is_active' => true,
+            'onboarding_step' => 6,
+            'onboarding_completed_at' => now(),
         ]);
 
-        // Company 3: GreenLeaf Retail
         $company3 = Company::create([
             'name' => 'GreenLeaf Retail',
-            'industry' => 'Retail & E-commerce',
+            'industry' => 'Retail & E-Commerce',
             'slug' => Str::slug('GreenLeaf Retail'),
             'phone' => '+1-555-0872',
             'email' => 'support@greenleaf.shop',
             'address' => '800 Commerce Blvd, Austin, TX',
             'description' => 'Fast-growing retail chain offering sustainable everyday products.',
             'is_active' => true,
+            'onboarding_step' => 6,
+            'onboarding_completed_at' => now(),
         ]);
 
-        // Creating Users
-        $password = Hash::make('password123'); // common password for seeders
+        $password = Hash::make('password123');
 
-        // CEO Data
         $ceos = [
             ['name' => 'Sarah Connor', 'username' => 'sconnor', 'email' => 'sarah@technova.com', 'company' => $company1],
             ['name' => 'Michael Chen', 'username' => 'mchen', 'email' => 'michael@apexfinancial.com', 'company' => $company2],
@@ -70,14 +74,13 @@ class CompanyAndUserSeeder extends Seeder
                 'email_verified_at' => now(),
             ]);
 
-            // Attach user to company_user pivot with role 'owner'
             $ceoData['company']->users()->attach($user->id, [
-                'role' => 'owner',
+                'role' => CompanyUserRole::MANAGER->value,
                 'is_active' => true,
+                'joined_at' => now(),
             ]);
         }
 
-        // Additional Employees for TechNova
         $techEmployees = [
             ['name' => 'David Smith', 'username' => 'dsmith', 'email' => 'david@technova.com'],
             ['name' => 'Jessica Taylor', 'username' => 'jtaylor', 'email' => 'jessica@technova.com'],
@@ -95,12 +98,12 @@ class CompanyAndUserSeeder extends Seeder
             ]);
 
             $company1->users()->attach($user->id, [
-                'role' => 'employee',
+                'role' => CompanyUserRole::EMPLOYEE->value,
                 'is_active' => true,
+                'joined_at' => now(),
             ]);
         }
 
-        // Also a main admin user to test the system easily
         $adminUser = User::create([
             'name' => 'System Admin',
             'username' => 'admin',
@@ -111,19 +114,19 @@ class CompanyAndUserSeeder extends Seeder
             'email_verified_at' => now(),
         ]);
 
-        $company1->users()->attach($adminUser->id, ['role' => 'owner', 'is_active' => true]);
-        $company2->users()->attach($adminUser->id, ['role' => 'owner', 'is_active' => true]);
-        $company3->users()->attach($adminUser->id, ['role' => 'owner', 'is_active' => true]);
+        foreach ([$company1, $company2, $company3] as $company) {
+            $company->update(['created_by' => $adminUser->id]);
+            $company->users()->attach($adminUser->id, [
+                'role' => CompanyUserRole::MANAGER->value,
+                'is_active' => true,
+                'joined_at' => now(),
+            ]);
+        }
 
-        app(\Spatie\Permission\PermissionRegistrar::class)->setPermissionsTeamId(null);
-        \App\Models\Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
-        $adminUser->assignRole('super-admin'); // Assuming you have a super-admin role for testing
+        app(PermissionRegistrar::class)->setPermissionsTeamId(null);
+        Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web', 'company_id' => null]);
+        $adminUser->assignRole('super-admin');
 
         Log::info('Company and User seeding completed successfully.');
-        Log::debug([
-            'admin_user' => $adminUser->toArray(),
-            'admin_roles' => $adminUser->roles()->pluck('name'),
-            'admin_permissions' => $adminUser->getAllPermissions()->pluck('name')->toArray(),
-        ]);
     }
 }

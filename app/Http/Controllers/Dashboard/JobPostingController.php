@@ -32,7 +32,7 @@ class JobPostingController extends BaseController
             ->latest()
             ->paginate(12);
 
-        return Inertia::render('Dashboard/JobPostings/Index', [
+        return Inertia::render('dashboard/job-postings/index', [
             'postings' => JobPostingResource::collection($postings),
         ]);
     }
@@ -49,7 +49,7 @@ class JobPostingController extends BaseController
             ->approved()
             ->get();
 
-        return Inertia::render('Dashboard/JobPostings/Create', [
+        return Inertia::render('dashboard/job-postings/create', [
             'requisitions' => JobRequisitionResource::collection($requisitions)->resolve(),
             'employmentTypes' => EmploymentTypeResource::collection($employmentTypes)->resolve(),
             'jobTitles' => [],
@@ -81,7 +81,7 @@ class JobPostingController extends BaseController
         $this->authorize('view', $jobPosting);
         $jobPosting->load(['jobRequisition.department', 'jobRequisition.jobTitle', 'jobRequisition.requester', 'company', 'employmentType', 'jobTitle']);
 
-        return Inertia::render('Dashboard/JobPostings/Show', [
+        return Inertia::render('dashboard/job-postings/show', [
             'posting' => (new JobPostingResource($jobPosting))->resolve(),
         ]);
     }
@@ -99,7 +99,7 @@ class JobPostingController extends BaseController
             ->approved()
             ->get();
 
-        return Inertia::render('Dashboard/JobPostings/Edit', [
+        return Inertia::render('dashboard/job-postings/edit', [
             'posting' => (new JobPostingResource($jobPosting))->resolve(),
             'requisitions' => JobRequisitionResource::collection($requisitions)->resolve(),
             'employmentTypes' => EmploymentTypeResource::collection($employmentTypes)->resolve(),

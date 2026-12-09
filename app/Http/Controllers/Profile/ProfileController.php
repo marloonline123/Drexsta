@@ -37,7 +37,7 @@ class ProfileController extends Controller
             ->with('paymentMethod')
             ->get();
 
-        return Inertia::render('Profile/Info', [
+        return Inertia::render('profile/info', [
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => $request->session()->get('status'),
             'paymentMethods' => $paymentMethods,
@@ -85,7 +85,7 @@ class ProfileController extends Controller
             ->with('paymentMethod')
             ->get();
 
-        return Inertia::render('Profile/PaymentData', [
+        return Inertia::render('profile/payment-data', [
             'paymentMethods' => $paymentMethods,
             'userPaymentData' => $userPaymentData,
         ]);

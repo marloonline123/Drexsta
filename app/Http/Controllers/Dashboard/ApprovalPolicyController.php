@@ -24,7 +24,7 @@ class ApprovalPolicyController extends BaseController
 
         $abilities = Ability::all();
 
-        return Inertia::render('Dashboard/ApprovalPolicies/Index', [
+        return Inertia::render('dashboard/approval-policies/index', [
             'policies' => ApprovalPolicyResource::collection($policies)->resolve(),
             'abilities' => $abilities,
         ]);

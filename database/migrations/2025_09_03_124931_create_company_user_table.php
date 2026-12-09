@@ -15,11 +15,13 @@ return new class extends Migration
             $table->id();
             $table->foreignId('company_id')->constrained()->cascadeOnDelete();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->enum('role', ['owner', 'employee'])->default('employee');
-            $table->boolean('is_active')->default(1);
+            $table->enum('role', ['manager', 'employee'])->default('employee');
+            $table->boolean('is_active')->default(true);
+            $table->timestamp('joined_at')->nullable();
+            $table->timestamp('left_at')->nullable();
             $table->timestamps();
 
-            $table->unique(['company_id', 'user_id']);
+            $table->index(['company_id', 'user_id']);
             $table->index(['role', 'is_active']);
         });
     }

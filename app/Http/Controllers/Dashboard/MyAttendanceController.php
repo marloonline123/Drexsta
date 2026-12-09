@@ -36,7 +36,7 @@ class MyAttendanceController extends BaseController
             'attendance_rate' => 95,
         ];
 
-        return Inertia::render('Dashboard/Main/MyAttendance', [
+        return Inertia::render('dashboard/main/my-attendance', [
             'attendances' => $attendances,
             'monthlySummary' => $monthlySummary,
         ]);

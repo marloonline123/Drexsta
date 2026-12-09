@@ -34,7 +34,7 @@ class MyPayrollController extends BaseController
             ],
         ];
 
-        return Inertia::render('Dashboard/Main/MyPayroll', [
+        return Inertia::render('dashboard/main/my-payroll', [
             'payslips' => $payslips,
         ]);
     }

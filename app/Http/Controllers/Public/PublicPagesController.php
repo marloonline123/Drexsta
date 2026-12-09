@@ -12,14 +12,14 @@ class PublicPagesController extends BaseController
 {
     public function about(Company $company)
     {
-        return Inertia::render('Public/About', [
+        return Inertia::render('public/about', [
             'company' => $company
         ]);
     }
 
     public function contact(Company $company)
     {
-        return Inertia::render('Public/Contact', [
+        return Inertia::render('public/contact', [
             'company' => $company
         ]);
     }

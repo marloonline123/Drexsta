@@ -58,7 +58,14 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn(): ?string => $request->session()->get('success'),
                 'error' => fn(): ?string => $request->session()->get('error'),
             ],
-            'sidebarCompanies' => fn(): array => $request->user() ? CompanyResource::collection($request->user()->companies()->with('users')->get())->resolve() : [],
+            'sidebarCompanies' => fn(): array => $request->user()
+                ? CompanyResource::collection(
+                    $request->user()->companies()
+                        ->whereNotNull('companies.onboarding_completed_at')
+                        ->with('users')
+                        ->get()
+                )->resolve()
+                : [],
             'sidebarOpen' => !$request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'translations' => fn(): array => $this->getTranslations($request),
             'locale' => config('app.locale'),

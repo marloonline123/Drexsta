@@ -68,6 +68,7 @@
         "tailwindcss": "^4.0.0",
         "tailwindcss-animate": "^1.0.7",
         "typescript": "^5.7.2",
+        "ui-ux-pro-max-cli": "^2.15.0",
         "use-debounce": "^10.0.6",
         "vite": "^7.0.4"
     },

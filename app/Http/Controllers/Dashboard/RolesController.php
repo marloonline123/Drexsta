@@ -28,7 +28,7 @@ class RolesController extends BaseController
         // Also fetch permissions for the frontend
         $permissions = Permission::all();
 
-        return Inertia::render('Dashboard/Roles/Index', [
+        return Inertia::render('dashboard/roles/index', [
             'roles' => $rolesCollection,
             'permissions' => $this->groupPermissions($permissions),
         ]);

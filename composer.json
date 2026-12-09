@@ -32,7 +32,8 @@
             "Database\\Seeders\\": "database/seeders/"
         },
         "files": [
-            "app/Helpers/SlugHelper.php"
+            "app/Helpers/IdentifierHelper.php",
+            "app/Helpers/PermissionHelper.php"
         ]
     },
     "autoload-dev": {

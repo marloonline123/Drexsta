@@ -33,7 +33,7 @@ class EmployeeController extends BaseController
             
         $employeesCollection = EmployeeResource::collection($employees);
 
-        return Inertia::render('Dashboard/Employees/Index', [
+        return Inertia::render('dashboard/employees/index', [
             'employees' => $employeesCollection,
         ]);
     }
@@ -45,7 +45,7 @@ class EmployeeController extends BaseController
     {
         $this->authorize('admin.employees.create');
 
-        return Inertia::render('Dashboard/Employees/Create');
+        return Inertia::render('dashboard/employees/create');
     }
 
     /**
@@ -70,7 +70,11 @@ class EmployeeController extends BaseController
         ]);
         
         // Attach the employee to the company
-        $company->users()->attach($employee->id, ['role' => 'employee']);
+        $company->users()->attach($employee->id, [
+            'role' => \App\Enums\CompanyUserRole::EMPLOYEE->value,
+            'is_active' => true,
+            'joined_at' => now(),
+        ]);
 
         event(new EmployeeCreated($employee));
 
@@ -85,7 +89,7 @@ class EmployeeController extends BaseController
         $this->authorize('admin.employees.view');
         
         $employee->load('roles', 'permissions', 'abilities', 'activeCompany', 'departments', 'jobTitles');
-        return Inertia::render('Dashboard/Employees/Show', [
+        return Inertia::render('dashboard/employees/show', [
             'employee' => (new EmployeeResource($employee))->resolve(),
         ]);
     }
@@ -99,7 +103,7 @@ class EmployeeController extends BaseController
         
         $employee->load('roles', 'permissions', 'abilities', 'activeCompany', 'departments', 'jobTitles');
         
-        return Inertia::render('Dashboard/Employees/Edit', [
+        return Inertia::render('dashboard/employees/edit', [
             'employee' => (new EmployeeResource($employee))->resolve(),
         ]);
     }

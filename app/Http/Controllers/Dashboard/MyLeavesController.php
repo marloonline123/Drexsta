@@ -38,7 +38,7 @@ class MyLeavesController extends BaseController
             'personal' => ['used' => 0, 'total' => 5],
         ];
 
-        return Inertia::render('Dashboard/Main/MyLeaves', [
+        return Inertia::render('dashboard/main/my-leaves', [
             'leaves' => $leaves,
             'leaveBalance' => $leaveBalance,
         ]);

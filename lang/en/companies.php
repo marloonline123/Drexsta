@@ -51,4 +51,8 @@ return [
     'saveCompanyButton' => 'Save Company',
     'createCompanyButton' => 'Create Company',
     'updateCompanyButton' => 'Update Company',
+    'active' => 'Active',
+    'inactive' => 'Inactive',
+    'setupIncomplete' => 'Setup Incomplete',
+    'continueOnboarding' => 'Continue Onboarding',
 ];

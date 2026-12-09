@@ -31,7 +31,7 @@ class EmploymentTypeController extends BaseController
         $employmentTypesCollection = EmploymentTypeResource::collection($employmentTypes)
             ->additional(['meta' => ['total_employment_types' => $totalEmploymentTypes]]);
 
-        return Inertia::render('Dashboard/EmploymentTypes/Index', [
+        return Inertia::render('dashboard/employment-types/index', [
             'employmentTypes' => $employmentTypesCollection,
         ]);
     }
@@ -43,7 +43,7 @@ class EmploymentTypeController extends BaseController
     {
         $this->authorize('create', EmploymentType::class);
         $data = $request->validated();
-        $data['slug'] = generateSlug($data['name']);
+        $data['slug'] = normalizeIdentifier($data['name']);
         EmploymentType::create($data);
 
         return back()->with('success', __('employment_types.flash.created'));

@@ -51,4 +51,8 @@ return [
     'saveCompanyButton' => 'حفظ الشركة',
     'createCompanyButton' => 'إنشاء الشركة',
     'updateCompanyButton' => 'تحديث الشركة',
+    'active' => 'نشط',
+    'inactive' => 'غير نشط',
+    'setupIncomplete' => 'إعداد غير مكتمل',
+    'continueOnboarding' => 'متابعة الإعداد',
 ];
