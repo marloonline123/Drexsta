@@ -35,6 +35,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'active_company_id',
         'email_verified_at',
         'is_active',
+        'company_creation_remaining',
     ];
 
     /**
@@ -58,6 +59,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'company_creation_remaining' => 'integer',
         ];
     }
 
@@ -128,5 +130,84 @@ class User extends Authenticatable implements MustVerifyEmail
     public function hasSystemOrCompanyPermission(string $permission): bool
     {
         return $this->getSystemAndCompanyPermissions()->contains('name', $permission);
+    }
+
+    /**
+     * Determine whether the user holds the global System Admin role.
+     */
+    public function isSystemAdmin(): bool
+    {
+        $registrar = app(PermissionRegistrar::class);
+        $originalTeamId = $registrar->getPermissionsTeamId();
+
+        try {
+            $registrar->setPermissionsTeamId(null);
+            $clone = clone $this;
+            $clone->unsetRelation('roles');
+
+            return $clone->hasRole('System Admin');
+        } finally {
+            $registrar->setPermissionsTeamId($originalTeamId);
+        }
+    }
+
+    /**
+     * Grant the global 'companies.create' permission with an optional quota limit (null = unlimited).
+     */
+    public function grantCompanyCreationPermission(?int $limit = null): void
+    {
+        Permission::firstOrCreate([
+            'name' => 'companies.create',
+            'guard_name' => 'web',
+        ]);
+
+        $registrar = app(PermissionRegistrar::class);
+        $originalTeamId = $registrar->getPermissionsTeamId();
+
+        try {
+            $registrar->setPermissionsTeamId(null);
+            $this->update(['company_creation_remaining' => $limit]);
+            $this->unsetRelation('roles')->unsetRelation('permissions');
+            $this->givePermissionTo('companies.create');
+            $registrar->forgetCachedPermissions();
+        } finally {
+            $registrar->setPermissionsTeamId($originalTeamId);
+        }
+    }
+
+    /**
+     * Revoke the global 'companies.create' permission and clear remaining quota.
+     */
+    public function revokeCompanyCreationPermission(): void
+    {
+        $registrar = app(PermissionRegistrar::class);
+        $originalTeamId = $registrar->getPermissionsTeamId();
+
+        try {
+            $registrar->setPermissionsTeamId(null);
+            $this->update(['company_creation_remaining' => 0]);
+            $this->unsetRelation('roles')->unsetRelation('permissions');
+            $this->revokePermissionTo('companies.create');
+            $registrar->forgetCachedPermissions();
+        } finally {
+            $registrar->setPermissionsTeamId($originalTeamId);
+        }
+    }
+
+    /**
+     * Decrement company creation quota if limited, revoking 'companies.create' once exhausted.
+     */
+    public function consumeCompanyCreationQuota(): void
+    {
+        if ($this->company_creation_remaining === null) {
+            return;
+        }
+
+        $remaining = max(0, $this->company_creation_remaining - 1);
+        $this->update(['company_creation_remaining' => $remaining]);
+
+        if ($remaining <= 0) {
+            $this->revokeCompanyCreationPermission();
+        }
     }
 }

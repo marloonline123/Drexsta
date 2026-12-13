@@ -31,6 +31,9 @@ class ProductionSeeder extends Seeder
             system_permissions('companies')->create,
             system_permissions('companies')->view,
             system_permissions('companies')->edit,
+            system_permissions('users')->view,
+            system_permissions('users')->create,
+            system_permissions('users')->edit,
         ]);
 
         $user = User::firstOrCreate(

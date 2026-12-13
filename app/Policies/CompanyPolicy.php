@@ -15,19 +15,28 @@ class CompanyPolicy
 
     public function view(User $user, Company $company): bool
     {
-        return $user->hasSystemOrCompanyPermission('companies.view')
+        return $user->isSystemAdmin()
+            || $user->hasSystemOrCompanyPermission('companies.view')
             || $company->created_by === $user->id;
     }
 
     public function create(User $user): bool
     {
-        return $user->hasSystemOrCompanyPermission('companies.create');
+        if (! $user->hasSystemOrCompanyPermission('companies.create')) {
+            return false;
+        }
+
+        if ($user->company_creation_remaining !== null && $user->company_creation_remaining <= 0) {
+            return false;
+        }
+
+        return true;
     }
 
     public function update(User $user, Company $company): bool
     {
         return $user->hasSystemOrCompanyPermission('companies.edit')
-            || (! $company->isOnboardingComplete() && $user->hasSystemOrCompanyPermission('companies.create'));
+            || (! $company->isOnboardingComplete() && ($company->created_by === $user->id || $user->hasSystemOrCompanyPermission('companies.create')));
     }
 
     public function delete(User $user, Company $company): bool

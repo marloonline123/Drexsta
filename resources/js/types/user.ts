@@ -15,6 +15,8 @@ export type User = {
     phone?: string;
     roles: Role[];
     permissions: Permission[];
+    is_system_admin?: boolean;
+    company_creation_remaining?: number | null;
     created_at: string;
     updated_at: string;
 };

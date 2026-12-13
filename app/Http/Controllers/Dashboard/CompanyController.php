@@ -26,9 +26,11 @@ class CompanyController extends BaseController
         $user = Auth::user();
 
         $companies = Company::query()
-            ->where(function ($query) use ($user) {
-                $query->whereHas('managers', fn ($m) => $m->where('users.id', $user->id))
-                    ->orWhere('created_by', $user->id);
+            ->when(! $user->isSystemAdmin(), function ($query) use ($user) {
+                $query->where(function ($q) use ($user) {
+                    $q->whereHas('managers', fn ($m) => $m->where('users.id', $user->id))
+                        ->orWhere('created_by', $user->id);
+                });
             })
             ->with('employees')
             ->search(request('search'), ['name', 'industry', 'email', 'phone'])
@@ -37,15 +39,14 @@ class CompanyController extends BaseController
             ->paginate(12)
             ->withQueryString();
 
-        $employeesCount = $user->companies()
-            ->withCount(['employees'])
-            ->get()
-            ->sum('employees_count');
+        $employeesCount = $user->isSystemAdmin()
+            ? Company::withoutGlobalScopes()->withCount(['employees'])->get()->sum('employees_count')
+            : $user->companies()->withCount(['employees'])->get()->sum('employees_count');
 
         $companiesResource = CompanyResource::collection($companies)
             ->additional(['meta' => ['employees_count' => $employeesCount]]);
 
-        return inertia()->render('Dashboard/Companies/Index', [
+        return inertia()->render('dashboard/companies/index', [
             'companies' => $companiesResource,
         ]);
     }
@@ -77,6 +78,7 @@ class CompanyController extends BaseController
         }
 
         $company = Company::create($data);
+        Auth::user()?->consumeCompanyCreationQuota();
         $company->users()->attach(Auth::id(), [
             'role' => CompanyUserRole::MANAGER->value,
             'is_active' => true,
@@ -101,7 +103,7 @@ class CompanyController extends BaseController
 
         $company->load('employees');
 
-        return inertia()->render('Dashboard/Companies/Show', [
+        return inertia()->render('dashboard/companies/show', [
             'company' => CompanyResource::make($company)->resolve(),
         ]);
     }
@@ -118,7 +120,7 @@ class CompanyController extends BaseController
             return to_route('companies.onboarding.show', $company);
         }
 
-        return inertia()->render('Dashboard/Companies/Edit', [
+        return inertia()->render('dashboard/companies/edit', [
             'company' => CompanyResource::make($company)->resolve(),
         ]);
     }

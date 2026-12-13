@@ -66,6 +66,11 @@ Route::middleware(['auth', 'verified', 'onboardingComplete'])->group(function ()
         // Companies
         Route::resource('companies', CompanyController::class);
 
+        // System Users (System Admin)
+        Route::get('users', [\App\Http\Controllers\Dashboard\UserManagementController::class, 'index'])->name('users.index');
+        Route::post('users', [\App\Http\Controllers\Dashboard\UserManagementController::class, 'store'])->name('users.store');
+        Route::patch('users/{user}/company-permission', [\App\Http\Controllers\Dashboard\UserManagementController::class, 'updateCompanyPermission'])->name('users.update-company-permission');
+
         // Departments
         Route::resource('departments', DepartmentController::class);
 

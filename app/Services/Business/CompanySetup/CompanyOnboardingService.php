@@ -65,6 +65,7 @@ class CompanyOnboardingService
             $data['onboarding_completed_at'] = null;
 
             $company = Company::create($data);
+            $actor->consumeCompanyCreationQuota();
 
             $this->provisionDefaultCompanyRoles($company);
             $this->abilitiesSetup->setupForCompany($company->id);

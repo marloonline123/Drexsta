@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\BaseController;
 use App\Models\Attendance;
+use App\Models\Company;
 use App\Models\Leave;
 use App\Models\Payslip;
 use App\Models\User;
@@ -15,6 +16,14 @@ class MyDashboardController extends BaseController
     public function index(Request $request)
     {
         $user = $request->user();
+
+        if ($user->isSystemAdmin()) {
+            return Inertia::render('dashboard/dashboard', [
+                'isSystemAdmin' => true,
+                'systemAdminStats' => $this->getSystemAdminStats(),
+            ]);
+        }
+
         $companyId = $user->active_company_id;
 
         // Personal statistics for employees
@@ -30,11 +39,65 @@ class MyDashboardController extends BaseController
         $quickActions = $this->getQuickActions($user);
 
         return Inertia::render('dashboard/dashboard', [
+            'isSystemAdmin' => false,
             'personalStats' => $personalStats,
             'roleStats' => $roleStats,
             'recentActivities' => $recentActivities,
             'quickActions' => $quickActions,
         ]);
+    }
+
+    private function getSystemAdminStats(): array
+    {
+        $totalCompanies = Company::withoutGlobalScopes()->count();
+        $activeCompanies = Company::withoutGlobalScopes()->where('is_active', true)->count();
+        $pendingOnboarding = Company::withoutGlobalScopes()->whereNull('onboarding_completed_at')->count();
+        $totalUsers = User::count();
+
+        $usersWithCreatorQuota = User::query()
+            ->where(function ($q) {
+                $q->whereNull('company_creation_remaining')
+                    ->orWhere('company_creation_remaining', '>', 0);
+            })
+            ->whereHas('permissions', fn ($p) => $p->where('name', 'companies.create'))
+            ->count();
+
+        $recentCompanies = Company::withoutGlobalScopes()
+            ->latest()
+            ->take(5)
+            ->get(['id', 'name', 'slug', 'industry', 'is_active', 'onboarding_completed_at', 'created_at'])
+            ->map(fn (Company $c) => [
+                'id' => $c->id,
+                'name' => $c->name,
+                'slug' => $c->slug,
+                'industry' => $c->industry,
+                'is_active' => $c->is_active,
+                'onboarding_completed' => $c->onboarding_completed_at !== null,
+                'created_at' => $c->created_at?->format('Y-m-d'),
+            ]);
+
+        $recentUsers = User::latest()
+            ->take(5)
+            ->get()
+            ->map(fn (User $u) => [
+                'id' => $u->id,
+                'name' => $u->name,
+                'username' => $u->username,
+                'email' => $u->email,
+                'can_create_company' => $u->hasSystemOrCompanyPermission('companies.create'),
+                'company_creation_remaining' => $u->company_creation_remaining,
+                'created_at' => $u->created_at?->format('Y-m-d'),
+            ]);
+
+        return [
+            'totalCompanies' => $totalCompanies,
+            'activeCompanies' => $activeCompanies,
+            'pendingOnboarding' => $pendingOnboarding,
+            'totalUsers' => $totalUsers,
+            'usersWithCreatorQuota' => $usersWithCreatorQuota,
+            'recentCompanies' => $recentCompanies,
+            'recentUsers' => $recentUsers,
+        ];
     }
 
     private function getPersonalStats(User $user, int $companyId): array

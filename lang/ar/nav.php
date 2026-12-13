@@ -28,6 +28,7 @@ return [
     'billing' => 'الفواتير',
     'subscriptions' => 'الاشتراكات',
     'companies' => 'الشركات',
+    'users' => 'المستخدمون',
     'roles' => 'الأدوار والصلاحيات',
     'abilities' => 'القدرات',
     'approvalPolicies' => 'سياسات الموافقة',

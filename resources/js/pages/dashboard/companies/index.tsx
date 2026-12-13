@@ -28,10 +28,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 export default function CompaniesPage({ companies }: { companies: CompaniesResponse }) {
     const companiesData = companies.data || [];
-    const { user } = usePage().props.auth as Auth;
     const { can } = usePermissions();
-
-    console.log('user:', user);
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>

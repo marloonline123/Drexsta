@@ -17,7 +17,6 @@ import {
     FileText,
     UserCheck,
     Wallet,
-    ShieldCheck,
 } from 'lucide-react';
 
 // 1. Executive Overview
@@ -136,12 +135,6 @@ const governanceNavItems: NavItem[] = [
         icon: CreditCard,
         permission: 'payment-methods.view',
     },
-    {
-        title: 'nav.admin',
-        href: '/admin/users',
-        icon: ShieldCheck,
-        permission: 'users.view',
-    },
 ];
 
 // 5. Employee Self-Service (ESS)
@@ -197,5 +190,32 @@ export const NAV_ITEMS_DATA: NavItemsData = [
         categoryName: 'nav.selfService',
         categoryIcon: UserCheck,
         items: selfServiceNavItems,
+    },
+];
+
+export const SYSTEM_ADMIN_NAV_ITEMS_DATA: NavItemsData = [
+    {
+        categoryName: 'nav.main',
+        categoryIcon: LayoutGrid,
+        items: [
+            {
+                title: 'nav.dashboard',
+                href: route('dashboard.index'),
+                icon: LayoutGrid,
+                permission: null,
+            },
+            {
+                title: 'nav.companies',
+                href: route('dashboard.companies.index'),
+                icon: Building2,
+                permission: 'companies.view',
+            },
+            {
+                title: 'nav.users',
+                href: route('dashboard.users.index'),
+                icon: Users,
+                permission: null,
+            },
+        ],
     },
 ];

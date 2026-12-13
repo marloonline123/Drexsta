@@ -28,6 +28,7 @@ return [
     'billing' => 'Billing',
     'subscriptions' => 'Subscriptions',
     'companies' => 'Companies',
+    'users' => 'Users',
     'roles' => 'Roles & Permissions',
     'abilities' => 'Abilities',
     'approvalPolicies' => 'Approval Policies',

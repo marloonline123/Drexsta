@@ -16,7 +16,15 @@ class EnsureUserHasActiveCompany
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
-        if (! $user || ! $user->active_company_id) {
+        if (! $user) {
+            return redirect()->route('select-company.show');
+        }
+
+        if ($user->isSystemAdmin()) {
+            return $next($request);
+        }
+
+        if (! $user->active_company_id) {
             return redirect()->route('select-company.show');
         }
         return $next($request);

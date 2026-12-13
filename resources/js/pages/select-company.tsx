@@ -2,7 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { SelectCompanyHeader } from '@/components/companies/public/select-company-header';
-import { Head, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import {
     Building2,
     Users,
@@ -10,6 +10,7 @@ import {
     ArrowRight,
     Briefcase,
     MapPin,
+    Plus,
     Star
 } from 'lucide-react';
 import { useState } from 'react';
@@ -18,10 +19,11 @@ import { Company } from '@/types/companies';
 
 interface SelectCompanyProps {
     companies: Company[];
+    canCreateCompany?: boolean;
 }
 
 
-export default function SelectCompany({ companies }: SelectCompanyProps) {
+export default function SelectCompany({ companies, canCreateCompany = false }: SelectCompanyProps) {
     const [selectedCompany, setSelectedCompany] = useState<number | null>(null);
     const [isLoading, setIsLoading] = useState(false);
 
@@ -87,6 +89,16 @@ export default function SelectCompany({ companies }: SelectCompanyProps) {
                         <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
                             Select the company you'd like to access to continue with your work
                         </p>
+                        {canCreateCompany && (
+                            <div className="mt-6">
+                                <Button asChild size="lg" className="gap-2">
+                                    <Link href={route('companies.onboarding.show', { fresh: 1 })}>
+                                        <Plus className="h-4 w-4" />
+                                        <span>Create Company</span>
+                                    </Link>
+                                </Button>
+                            </div>
+                        )}
                     </div>
 
                     {/* Companies Grid */}
@@ -238,9 +250,19 @@ export default function SelectCompany({ companies }: SelectCompanyProps) {
                             <p className="text-gray-600 dark:text-gray-300 mb-8 max-w-md mx-auto">
                                 You don't have access to any companies yet. Please contact your administrator to get access to a company.
                             </p>
-                            <Button variant="outline" onClick={() => window.history.back()}>
-                                Go Back
-                            </Button>
+                            <div className="flex items-center justify-center gap-3">
+                                <Button variant="outline" onClick={() => window.history.back()}>
+                                    Go Back
+                                </Button>
+                                {canCreateCompany && (
+                                    <Button asChild className="gap-2">
+                                        <Link href={route('companies.onboarding.show', { fresh: 1 })}>
+                                            <Plus className="h-4 w-4" />
+                                            <span>Create Company</span>
+                                        </Link>
+                                    </Button>
+                                )}
+                            </div>
                         </div>
                     )}
 
