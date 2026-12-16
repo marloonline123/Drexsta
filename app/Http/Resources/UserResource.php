@@ -39,6 +39,8 @@ class UserResource extends JsonResource
                 $this->relationLoaded('permissions') || $this->relationLoaded('roles'),
                 fn () => PermissionResource::collection($this->getSystemAndCompanyPermissions())
             ),
+            'is_system_admin' => $this->isSystemAdmin(),
+            'company_creation_remaining' => $this->company_creation_remaining,
             'joined_at' => $this->created_at?->format('Y-m-d'),
         ];
     }

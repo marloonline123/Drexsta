@@ -12,6 +12,11 @@ use Inertia\Inertia;
 
 class JobApplicationController extends BaseController
 {
+    public function __construct()
+    {
+        parent::__construct();
+    }
+
     /**
      * Display a listing of the job applications.
      */
@@ -21,7 +26,8 @@ class JobApplicationController extends BaseController
         $applications = JobApplication::with(['jobPosting', 'company'])
             ->where('company_id', request()->user()->active_company_id)
             ->latest()
-            ->paginate(10);
+            ->paginate($this->perPage)
+            ->withQueryString();
 
         return Inertia::render('dashboard/job-applications/index', [
             'applications' => JobApplicationResource::collection($applications),

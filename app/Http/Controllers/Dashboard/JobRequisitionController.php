@@ -15,6 +15,11 @@ use Inertia\Inertia;
 
 class JobRequisitionController extends BaseController
 {
+    public function __construct()
+    {
+        parent::__construct();
+    }
+
     /**
      * Display a listing of the job requisitions.
      */
@@ -23,7 +28,8 @@ class JobRequisitionController extends BaseController
         $this->authorize('viewAny', JobRequisition::class);
         $requisitions = JobRequisition::with(['department', 'jobTitle', 'requester'])
             ->latest()
-            ->paginate(10);
+            ->paginate($this->perPage)
+            ->withQueryString();
 
         $departments = Department::all();
         $jobTitles = JobTitle::all();
@@ -65,7 +71,7 @@ class JobRequisitionController extends BaseController
         $data = $request->validated();
         $requisition = JobRequisition::create($data + [
             'requisition_code' => $this->generateRequisitionCode(),
-            'requested_by' => request()->user()->id
+            'requested_by' => request()->user()->id,
         ]);
 
         event(new JobRequisitionCreated($requisition));
@@ -81,7 +87,7 @@ class JobRequisitionController extends BaseController
     {
         $this->authorize('view', $jobRequisition);
         $jobRequisition->load(['department', 'jobTitle', 'requester', 'company', 'employmentType']);
-        
+
         return Inertia::render('dashboard/job-requisitions/show', [
             'requisition' => (new JobRequisitionResource($jobRequisition))->resolve(),
         ]);
@@ -95,7 +101,7 @@ class JobRequisitionController extends BaseController
         $this->authorize('update', $jobRequisition);
         $jobRequisition->load(['department', 'jobTitle', 'requester', 'company', 'employmentType']);
         $company = request()->user()->activeCompany;
-        
+
         $departments = Department::all();
         $jobTitles = JobTitle::all();
 
@@ -123,6 +129,7 @@ class JobRequisitionController extends BaseController
         }
 
         $jobRequisition->save();
+
         return redirect()->back()->with('success', 'Job requisition updated successfully.');
     }
 
@@ -132,7 +139,7 @@ class JobRequisitionController extends BaseController
     public function destroy(JobRequisition $jobRequisition)
     {
         $this->authorize('delete', $jobRequisition);
-        
+
         $jobRequisition->delete();
 
         return redirect()->route('dashboard.job-requisitions.index')
@@ -145,8 +152,8 @@ class JobRequisitionController extends BaseController
     private function generateRequisitionCode(): string
     {
         $companyId = request()->user()->active_company_id;
-        $prefix = 'CMP' . '_' . $companyId . '_' . now()->format('Y-m-d') . 'JR-';
-        $lastRequisition = JobRequisition::where('requisition_code', 'like', $prefix . '%')
+        $prefix = 'CMP'.'_'.$companyId.'_'.now()->format('Y-m-d').'JR-';
+        $lastRequisition = JobRequisition::where('requisition_code', 'like', $prefix.'%')
             ->orderBy('id', 'desc')
             ->first();
 
@@ -157,6 +164,6 @@ class JobRequisitionController extends BaseController
             $newNumber = 1;
         }
 
-        return $prefix . str_pad($newNumber, 4, '0', STR_PAD_LEFT);
+        return $prefix.str_pad($newNumber, 4, '0', STR_PAD_LEFT);
     }
 }

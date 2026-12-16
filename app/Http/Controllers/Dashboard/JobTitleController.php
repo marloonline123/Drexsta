@@ -12,6 +12,11 @@ use Inertia\Inertia;
 
 class JobTitleController extends BaseController
 {
+    public function __construct()
+    {
+        parent::__construct();
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -20,21 +25,22 @@ class JobTitleController extends BaseController
         $this->authorize('viewAny', JobTitle::class);
         $request->validate([
             'search' => 'nullable|string|max:255',
-            'status' => 'nullable|in:active,inactive',
+            'status' => 'nullable|in:all,active,inactive',
         ]);
 
-        $user = Auth::user();
-        $company = $user->activeCompany;
+        $isActiveFilter = match ($request->input('status')) {
+            'active' => true,
+            'inactive' => false,
+            default => null,
+        };
 
-        $jobTitles = JobTitle::search($request->get('search'), ['title', 'description'])
-            ->filterBy('is_active', $request->has('status') ? $request->get('status') === 'active' : null)
+        $jobTitles = JobTitle::search($request->input('search'), ['title', 'description'])
+            ->filterBy('is_active', $isActiveFilter)
             ->latest()
-            ->paginate(12)
-            ->withQueryString() ?? [];
+            ->paginate($this->perPage)
+            ->withQueryString();
 
-        $totalJobTitles = $company?->jobTitles()->count() ?? 0;
-        $jobTitlesCollection = JobTitleResource::collection($jobTitles)
-            ->additional(['meta' => ['total_job_titles' => $totalJobTitles]]);
+        $jobTitlesCollection = JobTitleResource::collection($jobTitles);
 
         return Inertia::render('dashboard/job-titles/index', [
             'jobTitles' => $jobTitlesCollection,
@@ -48,7 +54,7 @@ class JobTitleController extends BaseController
     {
         $this->authorize('create', JobTitle::class);
         $data = $request->validated();
-        $data['slug'] = normalizeIdentifier($data['title']);
+        $data['slug'] = generateScopedUniqueIdentifier(JobTitle::class, Auth::user()->active_company_id, $data['title']);
         JobTitle::create($data);
 
         return back()->with('success', __('job_titles.flash.created'));
@@ -61,6 +67,9 @@ class JobTitleController extends BaseController
     {
         $this->authorize('update', $jobTitle);
         $data = $request->validated();
+        if ($jobTitle->title !== $data['title']) {
+            $data['slug'] = generateScopedUniqueIdentifier(JobTitle::class, Auth::user()->active_company_id, $data['title']);
+        }
         $jobTitle->update($data);
 
         return back()->with('success', __('job_titles.flash.updated'));

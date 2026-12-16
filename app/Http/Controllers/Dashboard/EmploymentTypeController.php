@@ -12,6 +12,11 @@ use Inertia\Inertia;
 
 class EmploymentTypeController extends BaseController
 {
+    public function __construct()
+    {
+        parent::__construct();
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -24,7 +29,7 @@ class EmploymentTypeController extends BaseController
         $employmentTypes = EmploymentType::search($request->get('search'), ['name', 'description'])
             ->filterBy('is_active', $request->has('status') ? $request->get('status') === 'active' : null)
             ->latest()
-            ->paginate(12)
+            ->paginate($this->perPage)
             ->withQueryString() ?? [];
 
         $totalEmploymentTypes = $company?->employmentTypes()->count() ?? 0;

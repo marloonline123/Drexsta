@@ -73,6 +73,29 @@ class Company extends Model
         return $this->managers()->first();
     }
 
+    public function ceo(): ?User
+    {
+        $ceoRole = $this->roles()->where('name', 'CEO')->first();
+        if ($ceoRole) {
+            $ceoUser = User::query()
+                ->whereExists(function ($sub) use ($ceoRole) {
+                    $sub->selectRaw('1')
+                        ->from('model_has_roles')
+                        ->whereColumn('model_has_roles.model_id', 'users.id')
+                        ->where('model_has_roles.model_type', User::class)
+                        ->where('model_has_roles.role_id', $ceoRole->id)
+                        ->where('model_has_roles.company_id', $this->id);
+                })
+                ->first();
+
+            if ($ceoUser) {
+                return $ceoUser;
+            }
+        }
+
+        return $this->owner();
+    }
+
     public function employees(): BelongsToMany
     {
         return $this->users()->where('company_user.role', CompanyUserRole::EMPLOYEE->value);

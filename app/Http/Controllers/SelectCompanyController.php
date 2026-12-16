@@ -17,6 +17,7 @@ class SelectCompanyController extends Controller
             ->get();
         return inertia('select-company', [
             'companies' => CompanyResource::collection($companies)->resolve(),
+            'canCreateCompany' => request()->user()->can('create', Company::class),
         ]);
     }
 

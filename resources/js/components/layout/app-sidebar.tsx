@@ -1,6 +1,5 @@
 import { NavMain } from '@/components/layout/nav-main';
 import { CompanySwitcher } from '@/components/companies/company-switcher';
-import { NavUser } from '@/components/nav-user';
 import {
     Sidebar,
     SidebarContent,
@@ -13,13 +12,15 @@ import {
     useSidebar,
 } from '@/components/ui/sidebar';
 import { useLanguage } from '@/hooks/use-language';
-import { Link } from '@inertiajs/react';
+import { type Auth, type PageProps } from '@/types';
+import { Link, usePage } from '@inertiajs/react';
 import AppLogo from '@/components/app-logo';
-import { ShieldCheck } from 'lucide-react';
 
 export function AppSidebar() {
     const { isRTL } = useLanguage();
     const { state } = useSidebar();
+    const { auth } = usePage<PageProps>().props;
+    const isSystemAdmin = Boolean((auth as Auth)?.user?.is_system_admin);
     const isCollapsed = state === 'collapsed';
 
     return (
@@ -35,8 +36,8 @@ export function AppSidebar() {
                     </SidebarMenuItem>
                 </SidebarMenu>
 
-                {/* Company & Subsidiary Switcher */}
-                <CompanySwitcher />
+                {/* Company & Subsidiary Switcher (hidden for System Admin) */}
+                {!isSystemAdmin && <CompanySwitcher />}
             </SidebarHeader>
 
             <SidebarContent className="px-1.5 overflow-y-auto">
@@ -45,7 +46,7 @@ export function AppSidebar() {
 
             <SidebarFooter className="p-2.5 border-t border-sidebar-border/70 space-y-2">
                 {/* Enterprise Security Pill (when expanded) */}
-                {!isCollapsed && (
+                {/* {!isCollapsed && (
                     <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-sidebar-accent/50 text-[10px] text-muted-foreground border border-sidebar-border/40">
                         <span className="flex items-center gap-1.5 font-medium">
                             <ShieldCheck className="h-3.5 w-3.5 text-muted-foreground" />
@@ -57,7 +58,7 @@ export function AppSidebar() {
                     </div>
                 )}
 
-                <NavUser />
+                <NavUser /> */}
             </SidebarFooter>
             <SidebarRail />
         </Sidebar>

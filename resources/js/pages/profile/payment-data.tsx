@@ -28,8 +28,8 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 export default function PaymentData({ paymentMethods, userPaymentData }: ProfilePageProps) {
     const { auth } = usePage<SharedData>().props;
-    const [selectedMethod, setSelectedMethod] = useState(
-        userPaymentData.length > 0 ? userPaymentData[0].payment_method_id : ''
+    const [selectedMethod, setSelectedMethod] = useState<string>(
+        userPaymentData.length > 0 ? String(userPaymentData[0].payment_method_id) : ''
     );
     const [customDetails, setCustomDetails] = useState(
         userPaymentData.length > 0 ? userPaymentData[0].custom_details : {}

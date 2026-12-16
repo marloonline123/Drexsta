@@ -9,17 +9,20 @@ import JobPostingFormComponent from '@/components/job-postings/job-posting-form'
 import { useLanguage } from '@/hooks/use-language';
 import { JobRequisition } from '@/types/job-requisitions';
 import { EmploymentType } from '@/types/employment-types';
+import { JobTitle } from '@/types/job-titles';
 
 interface JobPostingsEditProps {
   posting: JobPosting;
   requisitions: JobRequisition[];
   employmentTypes: EmploymentType[];
+  jobTitles: JobTitle[];
 }
 
-export default function JobPostingsEdit({ posting, requisitions, employmentTypes }: JobPostingsEditProps) {
+export default function JobPostingsEdit({ posting, requisitions, employmentTypes, jobTitles }: JobPostingsEditProps) {
   const { t } = useLanguage();
   const { data, setData, put, processing, errors } = useForm<JobPostingForm>({
     job_requisition_id: posting.job_requisition_id || 0,
+    job_title_id: posting.job_title_id || 0,
     title: posting.title || '',
     description: posting.description || '',
     requirements: posting.requirements || '',
@@ -70,7 +73,7 @@ export default function JobPostingsEdit({ posting, requisitions, employmentTypes
               {t('jobPostings.editTitle')}
             </h1>
             <p className="text-muted-foreground">
-              {t('jobPostings.editDescription', { title: posting.title })}
+              {t('jobPostings.editDescription', posting.title)}
             </p>
           </div>
         </div>
@@ -78,6 +81,7 @@ export default function JobPostingsEdit({ posting, requisitions, employmentTypes
         <JobPostingFormComponent 
           requisitions={requisitions}
           employmentTypes={employmentTypes}
+          jobTitles={jobTitles}
           data={data}
           setData={setData}
           processing={processing}

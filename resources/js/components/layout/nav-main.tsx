@@ -6,9 +6,9 @@ import {
     SidebarMenuItem,
     useSidebar,
 } from '@/components/ui/sidebar';
-import { type NavItemsData } from '@/types';
+import { type Auth, type NavItemsData, type PageProps } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { NAV_ITEMS_DATA } from '@/const/nav-items-data';
+import { NAV_ITEMS_DATA, SYSTEM_ADMIN_NAV_ITEMS_DATA } from '@/const/nav-items-data';
 import usePermissions from '@/hooks/use-permissions';
 import useTranslation from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
@@ -16,8 +16,10 @@ import { ChevronRight } from 'lucide-react';
 import * as React from 'react';
 
 export function NavMain() {
-    const page = usePage();
-    const navItemsData: NavItemsData = NAV_ITEMS_DATA;
+    const page = usePage<PageProps>();
+    const user = (page.props.auth as Auth)?.user;
+    const isSystemAdmin = Boolean(user?.is_system_admin);
+    const navItemsData: NavItemsData = isSystemAdmin ? SYSTEM_ADMIN_NAV_ITEMS_DATA : NAV_ITEMS_DATA;
     if (navItemsData.length === 0) return null;
     const { can } = usePermissions();
     const { translate } = useTranslation();

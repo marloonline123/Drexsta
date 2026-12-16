@@ -141,7 +141,6 @@ export default function Info({ mustVerifyEmail, status }: { mustVerifyEmail: boo
                     </Form>
                 </div>
 
-                <DeleteUser />
             </ProfileLayout>
         </AppLayout>
     );

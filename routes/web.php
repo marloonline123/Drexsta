@@ -3,11 +3,10 @@
 use App\Http\Controllers\Dashboard\AbilitiesController;
 use App\Http\Controllers\Dashboard\ApprovalPolicyController;
 use App\Http\Controllers\Dashboard\CompanyController;
-use App\Http\Controllers\Dashboard\CompanyOnboardingController;
 use App\Http\Controllers\Dashboard\DepartmentController;
 use App\Http\Controllers\Dashboard\Employee\EmployeeActionsController;
-use App\Http\Controllers\Dashboard\Employee\EmployeeExcelController;
 use App\Http\Controllers\Dashboard\Employee\EmployeeController;
+use App\Http\Controllers\Dashboard\Employee\EmployeeExcelController;
 use App\Http\Controllers\Dashboard\Employee\UpdateEmployeePasswordController;
 use App\Http\Controllers\Dashboard\EmploymentTypeController;
 use App\Http\Controllers\Dashboard\JobApplicationController;
@@ -21,40 +20,29 @@ use App\Http\Controllers\Dashboard\MyLoansController;
 use App\Http\Controllers\Dashboard\MyPayrollController;
 use App\Http\Controllers\Dashboard\PaymentMethodController;
 use App\Http\Controllers\Dashboard\RolesController;
-use App\Http\Controllers\Public\JobPostingController;
+use App\Http\Controllers\Dashboard\UserManagementController;
 use App\Http\Controllers\Profile\PasswordController;
 use App\Http\Controllers\Profile\ProfileController;
-use App\Http\Controllers\SelectCompanyController;
+use App\Http\Controllers\Public\JobPostingController;
 use App\Http\Controllers\Public\PublicPagesController;
+use App\Http\Controllers\SelectCompanyController;
 use App\Http\Controllers\SetLocaleController;
 use App\Http\Controllers\ToggleIsActiveController;
 use App\Http\Middleware\SetLocale;
+use App\Models\EmploymentType;
 use App\Models\JobTitle;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/sys', function () {
-      return  system_permissions('companies')->create;
-     
-});
 Route::redirect('/', '/dashboard')->name('home');
 
-Route::middleware(['auth', 'verified', 'onboardingComplete'])->group(function () {
-    // Multi-step Company Onboarding Wizard (Navbar-only, does not require hasActiveCompany)
-    Route::prefix('companies/onboarding')->name('companies.onboarding.')->group(function () {
-        Route::get('pending', [CompanyOnboardingController::class, 'pending'])->name('pending');
-        Route::post('company/{company?}', [CompanyOnboardingController::class, 'saveCompany'])->name('save-company');
-        Route::put('{company}/roles', [CompanyOnboardingController::class, 'saveRoles'])->name('save-roles');
-        Route::put('{company}/departments', [CompanyOnboardingController::class, 'saveDepartments'])->name('save-departments');
-        Route::put('{company}/employment-types', [CompanyOnboardingController::class, 'saveEmploymentTypes'])->name('save-employment-types');
-        Route::put('{company}/job-titles', [CompanyOnboardingController::class, 'saveJobTitles'])->name('save-job-titles');
-        Route::put('{company}/abilities', [CompanyOnboardingController::class, 'saveAbilities'])->name('save-abilities');
-        Route::put('{company}/approval-policies', [CompanyOnboardingController::class, 'saveApprovalPolicies'])->name('save-approval-policies');
-        Route::post('{company}/complete', [CompanyOnboardingController::class, 'complete'])->name('complete');
-        Route::get('{company?}', [CompanyOnboardingController::class, 'show'])->name('show');
-    });
+Route::get('rol', function () {
+    // $role = User::where('email','mokawej@mailinator.com')->first();
+    // return $role->update(['password' => bcrypt('12345678')]);
+});
 
+Route::middleware(['auth', 'verified', 'onboardingComplete'])->group(function () {
     Route::prefix('dashboard')->name('dashboard.')->middleware('hasActiveCompany')->group(function () {
 
         Route::get('roles/permissions', [RolesController::class, 'permissions'])->name('roles.permissions');
@@ -64,14 +52,20 @@ Route::middleware(['auth', 'verified', 'onboardingComplete'])->group(function ()
         Route::get('/', [MyDashboardController::class, 'index'])->name('index');
 
         // Companies
+        Route::post('companies/{company}/assign-ceo', [CompanyController::class, 'assignCeo'])->name('companies.assign-ceo');
         Route::resource('companies', CompanyController::class);
+
+        // System Users (System Admin)
+        Route::get('users', [UserManagementController::class, 'index'])->name('users.index');
+        Route::post('users', [UserManagementController::class, 'store'])->name('users.store');
+        Route::patch('users/{user}/company-permission', [UserManagementController::class, 'updateCompanyPermission'])->name('users.update-company-permission');
 
         // Departments
         Route::resource('departments', DepartmentController::class);
 
         // Employment Types
         Route::patch('employment-types/{employmentType}/toggle-status', ToggleIsActiveController::class)
-            ->defaults('resource_model', \App\Models\EmploymentType::class)
+            ->defaults('resource_model', EmploymentType::class)
             ->middleware('throttle:regular')
             ->name('employment-types.toggle-status');
         Route::apiResource('employment-types', EmploymentTypeController::class);
@@ -104,6 +98,8 @@ Route::middleware(['auth', 'verified', 'onboardingComplete'])->group(function ()
         Route::resource('payment-methods', PaymentMethodController::class);
 
         // Employees
+        Route::get('employees/export', [EmployeeExcelController::class, 'export'])->name('employees.export');
+        Route::post('employees/import', [EmployeeExcelController::class, 'import'])->name('employees.import');
         Route::resource('employees', EmployeeController::class);
         Route::patch('employees/{employee}/update-password', [UpdateEmployeePasswordController::class, 'updatePassword'])->name('employees.update-password');
         Route::get('employees/{employee}/assign-roles', [EmployeeActionsController::class, 'showAssignRoles'])->name('employees.assign-roles');
@@ -114,8 +110,6 @@ Route::middleware(['auth', 'verified', 'onboardingComplete'])->group(function ()
         Route::post('employees/{employee}/assign-abilities', [EmployeeActionsController::class, 'assignAbilities'])->name('employees.assign-abilities.store');
         Route::post('employees/{employee}/assign-departments', [EmployeeActionsController::class, 'assigndepartments'])->name('employees.assign-departments.store');
         Route::post('employees/{employee}/assign-jobTitles', [EmployeeActionsController::class, 'assignJobTitles'])->name('employees.assign-jobTitles.store');
-        Route::get('employees/export', [EmployeeExcelController::class, 'export'])->name('employees.export');
-        Route::post('employees/import', [EmployeeExcelController::class, 'import'])->name('employees.import');
 
         // Profile Management
         Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -142,7 +136,7 @@ Route::middleware(['auth', 'verified', 'onboardingComplete'])->group(function ()
     Route::post('select-company/{company}', [SelectCompanyController::class, 'save'])->name('select-company.save');
 
     // HRM Routes
-    Route::prefix('hrm')->group(function () {
+    Route::prefix('hrm')->middleware('hasActiveCompany')->group(function () {
         Route::get('employees', function () {
             return Inertia::render('hrm/employees');
         })->name('hrm.employees');
@@ -163,24 +157,12 @@ Route::middleware(['auth', 'verified', 'onboardingComplete'])->group(function ()
             return Inertia::render('hrm/banks');
         })->name('hrm.banks');
     });
-
-    // Administration Routes
-    Route::prefix('admin')->group(function () {
-        Route::get('security', function () {
-            return Inertia::render('admin/security');
-        })->name('admin.security');
-
-        Route::get('users', function () {
-            return Inertia::render('admin/users');
-        })->name('admin.users');
-    });
 });
 
 // Public Pages
 Route::get('{company}/about', [PublicPagesController::class, 'about'])->name('about');
 Route::get('{company}/contact', [PublicPagesController::class, 'contact'])->name('contact');
 Route::post('{company}/contact', [PublicPagesController::class, 'storeContactForm'])->name('contact.store');
-
 
 // Public Job Postings Routes
 Route::get('jobs/{company}', [JobPostingController::class, 'index'])->name('jobs.index');
@@ -193,5 +175,6 @@ Route::put('applications/{company}/{token}', [JobPostingController::class, 'upda
 
 Route::post('/locale/{locale}', SetLocaleController::class)->middleware('throttle:regular')->withoutMiddleware(SetLocale::class)->name('locale.set');
 
-require __DIR__ . '/settings.php';
-require __DIR__ . '/auth.php';
+require __DIR__.'/onboarding.php';
+require __DIR__.'/settings.php';
+require __DIR__.'/auth.php';

@@ -2,6 +2,7 @@ import React from 'react';
 import { PaginatedData } from '@/types/global';
 import { router } from '@inertiajs/react';
 import { buttonVariants } from '../ui/button';
+import useTranslation from '@/hooks/use-translation';
 
 type PageLink = {
     url: string | null;
@@ -19,27 +20,32 @@ type PaginationProps<T> = {
  */
 export default function Pagination<T>({ meta }: PaginationProps<T>) {
     if (!meta || (meta && meta.last_page === 1)) return null;
+    const { t } = useTranslation();
 
     const links: PageLink[] = meta.links || [];
 
     const renderLabel = (label: string) => {
         // Strip tags and handle common HTML entities used by Laravel pagination
         const stripped = label.replace(/<[^>]*>/g, '');
-        return stripped
-            .replace(/&laquo;|&lsaquo;/g, '«')
-            .replace(/&raquo;|&rsaquo;/g, '»')
+        let finalLabel = stripped
+            .replace(/&laquo;|&lsaquo;/g, '')
+            .replace(/&raquo;|&rsaquo;/g, '')
             .replace(/&hellip;/g, '...')
             .trim();
+
+        if (finalLabel === 'Previous') finalLabel = t('main.previous');
+        if (finalLabel === 'Next') finalLabel = t('main.next');
+        return finalLabel;
     };
 
     const navigate = (url: string | null) => {
         if (!url) return;
-        router.visit(url, { preserveScroll: true });
+        router.visit(url, { preserveScroll: true, preserveState: true });
     };
 
     return (
         <nav className="flex items-center justify-between bg-card rounded-md shadow-sm mt-2 p-3">
-            
+
 
             <ul className="flex items-center space-x-1 overflow-auto px-2">
                 {links.map((link, idx) => {
@@ -62,11 +68,11 @@ export default function Pagination<T>({ meta }: PaginationProps<T>) {
                 })}
             </ul>
 
-            <div className="flex items-center space-x-2">
+            {/* <div className="flex items-center space-x-2">
                 <div className="text-sm text-muted-foreground">
                     Page {meta.current_page} of {meta.last_page}
                 </div>
-            </div>
+            </div> */}
         </nav>
     );
 }

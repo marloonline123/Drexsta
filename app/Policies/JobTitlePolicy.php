@@ -37,7 +37,7 @@ class JobTitlePolicy
      */
     public function update(User $user, JobTitle $jobTitle): bool
     {
-        return $user->hasPermissionTo('job-titles.edit');
+        return $user->hasPermissionTo('job-titles.edit') && $user->active_company_id === $jobTitle->company_id;
     }
 
     /**
@@ -45,7 +45,7 @@ class JobTitlePolicy
      */
     public function delete(User $user, JobTitle $jobTitle): bool
     {
-        return $user->hasPermissionTo('job-titles.delete');
+        return $user->hasPermissionTo('job-titles.delete') && $user->active_company_id === $jobTitle->company_id;
     }
 
     /**
@@ -53,7 +53,7 @@ class JobTitlePolicy
      */
     public function restore(User $user, JobTitle $jobTitle): bool
     {
-        return false;
+        return $user->hasPermissionTo('job-titles.restore') && $user->active_company_id === $jobTitle->company_id;
     }
 
     /**
@@ -61,6 +61,6 @@ class JobTitlePolicy
      */
     public function forceDelete(User $user, JobTitle $jobTitle): bool
     {
-        return false;
+        return $user->hasPermissionTo('job-titles.force_delete') && $user->active_company_id === $jobTitle->company_id;
     }
 }

@@ -106,19 +106,20 @@ class CompanyOnboardingController extends BaseController
             'maxUnlockedStep' => $maxUnlockedStep,
             'isInitialSystemOnboarding' => $isInitialSystemOnboarding,
             'incompleteDrafts' => $incompleteDrafts,
-            'savedRoles' => $company->roles()->with('permissions:id,name')->get()->map(fn (Role $role) => [
+            'savedRoles' => $company ? $company->roles()->with('permissions:id,name')->get()->map(fn (Role $role) => [
                     'id' => $role->id,
                     'name' => $role->name,
                     'permissions' => $role->permissions->pluck('name')->values()->all(),
-                ]),
-            'savedDepartments' => $company->departments,
-            'savedEmploymentTypes' => $company->employmentTypes,
+                ]) : [],
+            'savedDepartments' => $company ? $company->departments : [],
+            'savedEmploymentTypes' => $company ? $company->employmentTypes : [],
             'savedJobTitles' => $company ? $company->jobTitles()->withoutGlobalScope(CompanyScope::class)->get(['id', 'title', 'description']) : [],
             'savedAbilities' => $company ? $company->abilities()->withoutGlobalScope(CompanyScope::class)->orderBy('id')->get(['id', 'key', 'label', 'description']) : [],
             'savedApprovalPolicies' => $company ? $company->approvalPolicies()->withoutGlobalScope(CompanyScope::class)->orderBy('id')->get(['id', 'action', 'steps']) : [],
             'presets' => config('onboarding'),
             'permissionGroups' => config('permissions'),
             'existingUsers' => User::query()
+                ->whereDoesntHave('roles', fn ($q) => $q->where('name', 'System Admin')->whereNull('company_id'))
                 ->select(['id', 'name', 'username', 'email', 'phone'])
                 ->orderBy('name')
                 ->limit(100)

@@ -77,9 +77,10 @@ class HandleInertiaRequests extends Middleware
      */
     private function getTranslations(Request $request): array
     {
-        // Priority: cookie > session > Accept-Language header > default 'en'
-        $locale = config('app.locale')
-            ?? $request->session()->get('locale')
+        // Priority: session > cookie > config > Accept-Language header > default 'en'
+        $locale = $request->session()->get('locale')
+            ?? $request->cookie('locale')
+            ?? config('app.locale')
             ?? (in_array(substr($request->header('Accept-Language', 'en'), 0, 2), ['en', 'ar'], true)
                 ? substr($request->header('Accept-Language', 'en'), 0, 2)
                 : 'en');
@@ -91,8 +92,6 @@ class HandleInertiaRequests extends Middleware
         }
 
         $langPath = dirname(__DIR__, 3) . "/lang/{$locale}";
-
-        Log::info("Loading translations from: {$langPath}");
 
         if (!is_dir($langPath)) {
             return [];

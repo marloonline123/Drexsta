@@ -5,13 +5,18 @@ namespace App\Http\Controllers\Dashboard;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\RoleRequest;
 use App\Http\Resources\RoleResource;
+use App\Models\Permission;
+use App\Models\Role;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
-use App\Models\Role;
-use App\Models\Permission;
 
 class RolesController extends BaseController
 {
+    public function __construct()
+    {
+        parent::__construct();
+    }
+
     /**
      * Display the roles management page.
      */
@@ -20,7 +25,7 @@ class RolesController extends BaseController
         $this->authorize('viewAny', Role::class);
         $roles = Role::with('permissions', 'users')
             ->search(request('search'), 'name')
-            ->paginate(12)
+            ->paginate($this->perPage)
             ->withQueryString();
 
         $rolesCollection = RoleResource::collection($roles);
@@ -107,7 +112,7 @@ class RolesController extends BaseController
             $category = $parts[0] ?? 'general';
             $action = $parts[1] ?? $permission->name;
 
-            if (!isset($grouped[$category])) {
+            if (! isset($grouped[$category])) {
                 $grouped[$category] = [];
             }
 

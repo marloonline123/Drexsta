@@ -28,7 +28,7 @@ class EmployeeController extends BaseController
         $employees = $company->employees()
             ->with('roles', 'permissions')
             ->search(request('search'), 'name')
-            ->paginate(12)
+            ->paginate($this->perPage)
             ->withQueryString();
             
         $employeesCollection = EmployeeResource::collection($employees);

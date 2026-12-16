@@ -5,6 +5,8 @@ export interface JobApplication {
   company_id: number;
   job_posting_id: number;
   name: string;
+  first_name?: string;
+  last_name?: string;
   email: string;
   phone: string;
   cover_letter: string | null;

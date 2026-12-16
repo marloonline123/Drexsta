@@ -5,11 +5,15 @@ namespace App\Http\Controllers\Dashboard;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\PaymentMethodRequest;
 use App\Models\PaymentMethod;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class PaymentMethodController extends BaseController
 {
+    public function __construct()
+    {
+        parent::__construct();
+    }
+
     /**
      * Display a listing of the payment methods.
      */
@@ -18,7 +22,8 @@ class PaymentMethodController extends BaseController
         $this->authorize('viewAny', PaymentMethod::class);
 
         $paymentMethods = PaymentMethod::latest()
-            ->paginate(10);
+            ->paginate($this->perPage)
+            ->withQueryString();
 
         return Inertia::render('dashboard/payment-methods/index', [
             'paymentMethods' => $paymentMethods,

@@ -1,4 +1,4 @@
-import SharedModal from '@/components/shared/shared-modal';
+import BaseModal from '@/components/shared/base-modal';
 import EmploymentTypeForm from './employment-type-form';
 import useTranslation from '@/hooks/use-translation';
 
@@ -11,7 +11,7 @@ interface CreateEmploymentTypeModalProps {
 export default function CreateEmploymentTypeModal({ open, onOpenChange, onSuccess }: CreateEmploymentTypeModalProps) {
     const { translate } = useTranslation();
     return (
-        <SharedModal
+        <BaseModal
             open={open}
             onOpenChange={onOpenChange}
             title={translate('employment_types.modals.create.title')}

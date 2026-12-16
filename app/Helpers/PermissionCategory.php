@@ -30,13 +30,21 @@ class PermissionCategory
      */
     public function get(string $action): ?string
     {
-        $normalized = PermissionHelper::toKebab($action);
-
-        if (! in_array($normalized, $this->actions, true)) {
-            return null;
+        if (in_array($action, $this->actions, true)) {
+            return "{$this->category}.{$action}";
         }
 
-        return "{$this->category}.{$normalized}";
+        $kebab = PermissionHelper::toKebab($action);
+        if (in_array($kebab, $this->actions, true)) {
+            return "{$this->category}.{$kebab}";
+        }
+
+        $snake = str_replace('-', '_', $kebab);
+        if (in_array($snake, $this->actions, true)) {
+            return "{$this->category}.{$snake}";
+        }
+
+        return null;
     }
 
     /**

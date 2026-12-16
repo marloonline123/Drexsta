@@ -1,7 +1,7 @@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ReactNode } from 'react';
 
-interface SharedModalProps {
+interface BaseModalProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     title: string | ReactNode;
@@ -9,9 +9,9 @@ interface SharedModalProps {
     form: string | ReactNode;
 }
 
-export default function SharedModal({ open, onOpenChange, title, description, form }: SharedModalProps) {
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+export default function BaseModal({ open, onOpenChange, title, description, form }: BaseModalProps) {
+    return (
+        <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-[500px]">
                 <DialogHeader>
                     <DialogTitle>{title}</DialogTitle>
@@ -20,9 +20,8 @@ export default function SharedModal({ open, onOpenChange, title, description, fo
                     </DialogDescription>
                 </DialogHeader>
 
-                {/* Job Title Form */}
                 {form}
             </DialogContent>
         </Dialog>
-  )
+    );
 }

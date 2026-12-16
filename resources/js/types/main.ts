@@ -82,11 +82,43 @@ export interface RoleStats {
   team?: any;
 }
 
+export interface SystemAdminCompanyItem {
+  id: number;
+  name: string;
+  slug: string;
+  industry: string | null;
+  is_active: boolean;
+  onboarding_completed: boolean;
+  created_at: string | null;
+}
+
+export interface SystemAdminUserItem {
+  id: number;
+  name: string;
+  username: string;
+  email: string;
+  can_create_company: boolean;
+  company_creation_remaining: number | null;
+  created_at: string | null;
+}
+
+export interface SystemAdminStats {
+  totalCompanies: number;
+  activeCompanies: number;
+  pendingOnboarding: number;
+  totalUsers: number;
+  usersWithCreatorQuota: number;
+  recentCompanies: SystemAdminCompanyItem[];
+  recentUsers: SystemAdminUserItem[];
+}
+
 export interface DashboardProps {
-  personalStats: PersonalStats;
-  roleStats: RoleStats;
-  recentActivities: RecentActivity[];
-  quickActions: QuickAction[];
+  isSystemAdmin?: boolean;
+  systemAdminStats?: SystemAdminStats;
+  personalStats?: PersonalStats;
+  roleStats?: RoleStats;
+  recentActivities?: RecentActivity[];
+  quickActions?: QuickAction[];
 }
 
 export interface AttendancePageProps {

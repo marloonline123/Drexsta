@@ -1,4 +1,4 @@
-import SharedModal from '@/components/shared/shared-modal';
+import BaseModal from '@/components/shared/base-modal';
 import EmploymentTypeForm from './employment-type-form';
 import useTranslation from '@/hooks/use-translation';
 
@@ -12,7 +12,7 @@ interface EditEmploymentTypeModalProps {
 export default function EditEmploymentTypeModal({ open, onOpenChange, employmentType, onSuccess }: EditEmploymentTypeModalProps) {
     const { translate } = useTranslation();
     return (
-        <SharedModal
+        <BaseModal
             open={open}
             onOpenChange={onOpenChange}
             title={translate('employment_types.modals.edit.title')}

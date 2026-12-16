@@ -18,15 +18,23 @@ interface EditApplicationProps {
   };
 }
 
+type EditApplicationForm = {
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone: string;
+  cover_letter: string;
+};
+
 export default function EditApplication({ application, posting, flash }: EditApplicationProps) {
   const { t } = useLanguage();
   
-  const { data, setData, put, processing, errors } = useForm({
-    first_name: application.first_name || '',
-    last_name: application.last_name || '',
-    email: application.email || '',
-    phone: application.phone || '',
-    cover_letter: application.cover_letter || '',
+  const { data, setData, put, processing, errors } = useForm<EditApplicationForm>({
+    first_name: String(application.first_name || ''),
+    last_name: String(application.last_name || ''),
+    email: String(application.email || ''),
+    phone: String(application.phone || ''),
+    cover_letter: String(application.cover_letter || ''),
   });
 
   const handleSubmit = (e: React.FormEvent) => {

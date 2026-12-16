@@ -10,9 +10,11 @@ use App\Http\Resources\JobTitleResource;
 use App\Http\Resources\RoleResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use App\Services\Business\AbilityService;
 use App\Models\User;
 use Inertia\Inertia;
+use Spatie\Permission\PermissionRegistrar;
 
 class EmployeeActionsController extends BaseController
 {
@@ -125,7 +127,25 @@ class EmployeeActionsController extends BaseController
         // Get role IDs that belong to the current company
         $roleIds = $company->roles()->whereIn('roles.id', $request->input('roles', []))->pluck('roles.id')->toArray();
 
+        $ceoRole = $company->roles()->where('name', 'CEO')->first();
+        if ($ceoRole && in_array($ceoRole->id, $roleIds, true)) {
+            if ($employee->isSystemAdmin()) {
+                return back()->withErrors([
+                    'roles' => 'A System Admin cannot be assigned as a company CEO.',
+                ]);
+            }
+
+            // Ensure a company only ever has one CEO
+            DB::table('model_has_roles')
+                ->where('role_id', $ceoRole->id)
+                ->where('company_id', $company->id)
+                ->where('model_type', User::class)
+                ->where('model_id', '!=', $employee->id)
+                ->delete();
+        }
+
         $employee->syncRoles($roleIds);
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         return redirect()->route('dashboard.employees.edit', $employee)->with('success', 'Roles assigned successfully');
     }

@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { StatsCard } from '@/components/ui/stats-card';
 import { PageHeader } from '@/components/layout/page-header';
 import AppLayout from '@/layouts/app-layout';
+import SystemAdminDashboard from '@/components/dashboard/system-admin-dashboard';
 import usePermissions from '@/hooks/use-permissions';
 import { DashboardProps } from '@/types/main';
 import { type Auth } from '@/types';
@@ -48,11 +49,28 @@ const ACTIVITY_ICONS: Record<string, React.ComponentType<{ className?: string }>
     attendance_alert: AlertCircle,
 };
 
-export default function Dashboard({ personalStats, recentActivities, quickActions }: DashboardProps) {
+export default function Dashboard({
+    isSystemAdmin = false,
+    systemAdminStats,
+    personalStats,
+    roleStats,
+    recentActivities,
+    quickActions,
+}: DashboardProps) {
     const { t } = useLanguage();
     const page = usePage();
     const { user } = page.props.auth as Auth;
     const { can } = usePermissions();
+
+    if (isSystemAdmin && systemAdminStats) {
+        return (
+            <AppLayout>
+                <Head title={t('dashboard.systemAdminTitle', 'System Administration')} />
+                <SystemAdminDashboard stats={systemAdminStats} userName={user.name} />
+            </AppLayout>
+        );
+    }
+
     const currentCompany = user?.activeCompany;
 
     const canViewCompanyMetrics = can('employees.view') || can('companies.view');
@@ -103,39 +121,45 @@ export default function Dashboard({ personalStats, recentActivities, quickAction
         }
     };
 
-    // Executive Level KPIs
+    // Executive Level KPIs (backed by real company data from roleStats)
+    const totalEmployees = roleStats?.team?.totalEmployees ?? 0;
+    const activeEmployees = roleStats?.team?.activeEmployees ?? 0;
+    const pendingLeaves = roleStats?.team?.pendingLeaves ?? 0;
+    const totalDepartments = roleStats?.department?.total ?? 0;
+    const activeRate = totalEmployees > 0 ? `${Math.round((activeEmployees / totalEmployees) * 100)}%` : '0%';
+
     const companyStats = [
         {
             title: t('dashboard.totalEmployees', 'Total Headcount'),
-            value: 148,
-            change: '+8.4%',
+            value: totalEmployees,
+            change: `${activeEmployees} active`,
             changeType: 'positive' as const,
-            description: 'vs last month',
+            description: 'company members',
             icon: Users,
         },
         {
             title: t('dashboard.activeEmployees', 'Active Workforce'),
-            value: 142,
-            change: '96.2%',
+            value: activeEmployees,
+            change: activeRate,
             changeType: 'positive' as const,
-            description: 'attendance today',
+            description: 'of total headcount',
             icon: CheckCircle2,
         },
         {
             title: t('dashboard.pendingLeaves', 'Pending Approvals'),
-            value: 7,
-            change: '-3',
-            changeType: 'negative' as const,
-            description: 'action required',
+            value: pendingLeaves,
+            change: pendingLeaves > 0 ? 'Pending' : 'Clear',
+            changeType: (pendingLeaves > 0 ? 'negative' : 'positive') as 'positive' | 'negative',
+            description: 'leave requests',
             icon: Calendar,
         },
         {
-            title: t('dashboard.monthlyPayroll', 'Monthly Payroll Disbursal'),
-            value: '$312,850',
-            change: '+2.8%',
+            title: t('dashboard.totalDepartments', 'Departments'),
+            value: totalDepartments,
+            change: `${roleStats?.department?.active ?? 0} active`,
             changeType: 'positive' as const,
-            description: 'allocated for this cycle',
-            icon: DollarSign,
+            description: 'organizational units',
+            icon: Building2,
         },
     ];
 
@@ -245,7 +269,7 @@ export default function Dashboard({ personalStats, recentActivities, quickAction
                                 </div>
                             </CardHeader>
                             <CardContent>
-                                {personalStats.todayAttendance ? (
+                                {personalStats?.todayAttendance ? (
                                     <div className="space-y-1.5">
                                         <div className="text-2xl font-extrabold font-mono tabular-nums text-foreground">
                                             {personalStats.todayAttendance.hours_worked}h worked
@@ -278,8 +302,8 @@ export default function Dashboard({ personalStats, recentActivities, quickAction
                             </CardHeader>
                             <CardContent>
                                 <div className="space-y-2">
-                                    {Object.keys(personalStats.leaveBalance).length > 0 ? (
-                                        Object.entries(personalStats.leaveBalance).map(([type, balance]) => (
+                                    {Object.keys(personalStats?.leaveBalance ?? {}).length > 0 ? (
+                                        Object.entries(personalStats?.leaveBalance ?? {}).map(([type, balance]) => (
                                             <div key={type} className="flex justify-between items-center text-xs">
                                                 <span className="capitalize font-medium text-foreground">{type}</span>
                                                 <span className="font-mono font-semibold text-muted-foreground">
@@ -308,7 +332,7 @@ export default function Dashboard({ personalStats, recentActivities, quickAction
                             </CardHeader>
                             <CardContent>
                                 <div className="text-2xl font-extrabold font-mono tabular-nums text-foreground">
-                                    {personalStats.monthlyHours}h
+                                    {personalStats?.monthlyHours ?? 0}h
                                 </div>
                                 <p className="text-xs text-muted-foreground mt-1">Total recorded in current cycle</p>
                             </CardContent>
@@ -325,7 +349,7 @@ export default function Dashboard({ personalStats, recentActivities, quickAction
                                 </div>
                             </CardHeader>
                             <CardContent>
-                                {personalStats.nextPayslip ? (
+                                {personalStats?.nextPayslip ? (
                                     <div className="space-y-1">
                                         <div className="text-2xl font-extrabold font-mono tabular-nums text-foreground">
                                             ${personalStats.nextPayslip.amount}
@@ -454,7 +478,7 @@ export default function Dashboard({ personalStats, recentActivities, quickAction
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="p-3 space-y-1.5">
-                                {quickActions.map((action, index) => (
+                                {(quickActions ?? []).map((action, index) => (
                                     <Button
                                         key={index}
                                         variant="ghost"
