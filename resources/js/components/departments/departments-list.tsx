@@ -45,7 +45,7 @@ export default function DepartmentsList({ departments }: { departments: Departme
                         </Table>
                     </div>
                 ) : (
-                        <EmptyResource icon={Building} title={t('departments.noCompanies')} text={t('departments.noDepartments')} />
+                        <EmptyResource icon={Building} title={t('departments.noCompanies')} description={t('departments.noDepartments')} />
                 )}
             </CardContent>
         </Card>

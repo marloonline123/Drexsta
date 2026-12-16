@@ -31,7 +31,9 @@ export default function DepartmentsStats({ departments }: { departments: Paginat
                         {departments.data.filter(d => d.is_active).length}
                     </div>
                     <p className="text-xs text-muted-foreground">
-                        {Math.round((departments.meta.active_departments_count / departments.meta.total) * 100)}% of total
+                        {departments.meta.total > 0
+                            ? Math.round(((departments.meta.active_departments_count ?? 0) / departments.meta.total) * 100)
+                            : 0}% of total
                     </p>
                 </CardContent>
             </Card>

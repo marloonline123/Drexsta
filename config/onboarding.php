@@ -148,7 +148,7 @@ return [
             'is_executive' => true,
             'description' => 'Full executive oversight across company settings, workforce, governance, payroll, and approvals.',
             'permissions' => [
-                'companies.view', 'companies.edit',
+                'companies.view', 'companies.edit', 'companies.assign_ceo',
                 'users.view', 'users.create', 'users.edit', 'users.delete',
                 'roles.view', 'roles.create', 'roles.edit', 'roles.delete',
                 'employees.view', 'employees.create', 'employees.edit', 'employees.delete',

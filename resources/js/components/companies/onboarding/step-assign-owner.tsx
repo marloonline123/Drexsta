@@ -86,8 +86,13 @@ export default function StepAssignOwner({
         return ceo?.id ? String(ceo.id) : 'none';
     }, [savedJobTitles]);
 
-    const [mode, setMode] = React.useState<'existing' | 'create'>('existing');
-    const [selectedUserId, setSelectedUserId] = React.useState<number>(currentUser.id);
+    const isSystemAdmin = Boolean(currentUser.is_system_admin);
+    const [mode, setMode] = React.useState<'existing' | 'create'>(
+        isSystemAdmin && existingUsers.length === 0 ? 'create' : 'existing'
+    );
+    const [selectedUserId, setSelectedUserId] = React.useState<number>(
+        isSystemAdmin ? (existingUsers[0]?.id ?? 0) : currentUser.id
+    );
     const [userSearch, setUserSearch] = React.useState('');
 
     // New user fields
@@ -244,60 +249,62 @@ export default function StepAssignOwner({
                         <CardContent className="pt-5 space-y-5">
                             {mode === 'existing' ? (
                                 <div className="space-y-4">
-                                    {/* 1-Click Assign Myself Shortcut */}
-                                    <button
-                                        type="button"
-                                        onClick={() => setSelectedUserId(currentUser.id)}
-                                        className={cn(
-                                            'w-full flex items-center justify-between gap-3 p-3.5 rounded-xl border text-left rtl:text-right transition-all cursor-pointer',
-                                            selectedUserId === currentUser.id
-                                                ? 'bg-primary text-primary-foreground border-primary shadow-xs'
-                                                : 'bg-secondary/50 hover:bg-secondary text-foreground border-border/80'
-                                        )}
-                                    >
-                                        <div className="flex items-center gap-3 min-w-0">
-                                            <div
-                                                className={cn(
-                                                    'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-bold text-xs',
-                                                    selectedUserId === currentUser.id
-                                                        ? 'bg-primary-foreground/15 text-primary-foreground'
-                                                        : 'bg-background text-foreground border border-border'
-                                                )}
-                                            >
-                                                {currentUser.name.slice(0, 2).toUpperCase()}
-                                            </div>
-                                            <div className="min-w-0">
-                                                <div className="flex items-center gap-2">
-                                                    <span className="text-xs font-bold truncate">
-                                                        {currentUser.name}
-                                                    </span>
-                                                    <Badge
-                                                        variant={selectedUserId === currentUser.id ? 'secondary' : 'outline'}
-                                                        className="text-[10px]"
-                                                    >
-                                                        {t('onboarding.step6.assignMyself', 'Assign Myself')}
-                                                    </Badge>
-                                                </div>
-                                                <p
+                                    {/* 1-Click Assign Myself Shortcut (disabled for System Admin) */}
+                                    {!isSystemAdmin && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setSelectedUserId(currentUser.id)}
+                                            className={cn(
+                                                'w-full flex items-center justify-between gap-3 p-3.5 rounded-xl border text-left rtl:text-right transition-all cursor-pointer',
+                                                selectedUserId === currentUser.id
+                                                    ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                                                    : 'bg-secondary/50 hover:bg-secondary text-foreground border-border/80'
+                                            )}
+                                        >
+                                            <div className="flex items-center gap-3 min-w-0">
+                                                <div
                                                     className={cn(
-                                                        'text-[11px] truncate',
+                                                        'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-bold text-xs',
                                                         selectedUserId === currentUser.id
-                                                            ? 'text-primary-foreground/80'
-                                                            : 'text-muted-foreground'
+                                                            ? 'bg-primary-foreground/15 text-primary-foreground'
+                                                            : 'bg-background text-foreground border border-border'
                                                     )}
                                                 >
-                                                    {currentUser.email}
-                                                </p>
+                                                    {currentUser.name.slice(0, 2).toUpperCase()}
+                                                </div>
+                                                <div className="min-w-0">
+                                                    <div className="flex items-center gap-2">
+                                                        <span className="text-xs font-bold truncate">
+                                                            {currentUser.name}
+                                                        </span>
+                                                        <Badge
+                                                            variant={selectedUserId === currentUser.id ? 'secondary' : 'outline'}
+                                                            className="text-[10px]"
+                                                        >
+                                                            {t('onboarding.step6.assignMyself', 'Assign Myself')}
+                                                        </Badge>
+                                                    </div>
+                                                    <p
+                                                        className={cn(
+                                                            'text-[11px] truncate',
+                                                            selectedUserId === currentUser.id
+                                                                ? 'text-primary-foreground/80'
+                                                                : 'text-muted-foreground'
+                                                        )}
+                                                    >
+                                                        {currentUser.email}
+                                                    </p>
+                                                </div>
                                             </div>
-                                        </div>
 
-                                        {selectedUserId === currentUser.id && (
-                                            <Check className="h-4 w-4 shrink-0" />
-                                        )}
-                                    </button>
+                                            {selectedUserId === currentUser.id && (
+                                                <Check className="h-4 w-4 shrink-0" />
+                                            )}
+                                        </button>
+                                    )}
 
                                     {/* Search other existing users */}
-                                    {existingUsers.length > 1 && (
+                                    {(isSystemAdmin ? existingUsers.length > 0 : existingUsers.length > 1) && (
                                         <div className="space-y-2.5">
                                             <div className="relative">
                                                 <Search className="absolute left-3 rtl:left-auto rtl:right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />

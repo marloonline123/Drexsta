@@ -9,28 +9,43 @@ import { Head, Link } from '@inertiajs/react';
 import {
     Building,
     ArrowLeft,
+    Briefcase,
+    Crown,
     Edit,
     Mail,
+    Network,
     Phone,
     MapPin,
-    // Globe,
-    // FileText,
+    UserCheck,
     Users,
     Calendar,
-    // Settings,
     Trash2
 } from 'lucide-react';
-import { Company } from '@/types/companies';
+import {
+    type AssignableUserOption,
+    type Company,
+    type CompanyCeoDetails,
+} from '@/types/companies';
+import AssignCeoModal from '@/components/companies/assign-ceo-modal';
 import DeleteCompanyModal from '@/components/companies/delete-company-modal';
 import { useState } from 'react';
 
 interface ShowCompanyProps {
     company: Company;
+    ceo?: CompanyCeoDetails | null;
+    canAssignCeo?: boolean;
+    availableUsers?: AssignableUserOption[];
 }
 
-export default function ShowCompany({ company }: ShowCompanyProps) {
+export default function ShowCompany({
+    company,
+    ceo = null,
+    canAssignCeo = false,
+    availableUsers = [],
+}: ShowCompanyProps) {
     const { t } = useLanguage();
     const [showDeleteModal, setShowDeleteModal] = useState(false);
+    const [showAssignCeoModal, setShowAssignCeoModal] = useState(false);
     
 
     const breadcrumbs: BreadcrumbItem[] = [
@@ -70,6 +85,19 @@ export default function ShowCompany({ company }: ShowCompanyProps) {
                         </p>
                     </div>
                     <div className="flex items-center gap-2">
+                        {canAssignCeo && (
+                            <Button
+                                type="button"
+                                variant="default"
+                                onClick={() => setShowAssignCeoModal(true)}
+                                className="gap-2"
+                            >
+                                <Crown className="h-4 w-4" />
+                                {ceo
+                                    ? t('companies.changeCeo', 'Assign New CEO')
+                                    : t('companies.assignCeo', 'Assign CEO')}
+                            </Button>
+                        )}
                         <Button variant="outline" asChild>
                             <Link href={route('dashboard.companies.edit', company.slug)}>
                                 <Edit className="h-4 w-4 mr-2" />
@@ -121,6 +149,122 @@ export default function ShowCompany({ company }: ShowCompanyProps) {
                                 <p className="text-muted-foreground">{company.description}</p>
                             </CardContent>
                         )}
+                    </Card>
+
+                    {/* CEO / Executive Owner Details */}
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between gap-4">
+                            <CardTitle className="flex items-center gap-2">
+                                <Crown className="h-5 w-5 text-amber-500" />
+                                {t('companies.ceoSectionTitle', 'Chief Executive Officer (CEO / Owner)')}
+                            </CardTitle>
+                            {canAssignCeo && (
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => setShowAssignCeoModal(true)}
+                                    className="gap-1.5"
+                                >
+                                    <UserCheck className="h-4 w-4" />
+                                    <span>
+                                        {ceo
+                                            ? t('companies.changeCeo', 'Assign New CEO')
+                                            : t('companies.assignCeo', 'Assign CEO')}
+                                    </span>
+                                </Button>
+                            )}
+                        </CardHeader>
+                        <CardContent>
+                            {ceo ? (
+                                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                                    <div className="flex items-center gap-4">
+                                        <Avatar className="h-14 w-14 border border-border/80">
+                                            <AvatarImage src={ceo.profile_photo_url ?? undefined} alt={ceo.name} />
+                                            <AvatarFallback className="bg-amber-500/10 text-amber-700 dark:text-amber-400 font-bold text-lg">
+                                                {ceo.name
+                                                    .split(' ')
+                                                    .map((n) => n[0])
+                                                    .join('')
+                                                    .slice(0, 2)
+                                                    .toUpperCase()}
+                                            </AvatarFallback>
+                                        </Avatar>
+                                        <div className="space-y-1">
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <p className="text-base font-bold text-foreground">{ceo.name}</p>
+                                                <Badge variant="secondary" className="gap-1 bg-amber-500/10 text-amber-700 dark:text-amber-400">
+                                                    <Crown className="h-3 w-3" />
+                                                    CEO / Owner
+                                                </Badge>
+                                            </div>
+                                            <p className="text-sm text-muted-foreground">@{ceo.username}</p>
+                                            {(ceo.job_titles.length > 0 || ceo.departments.length > 0) && (
+                                                <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                                                    {ceo.job_titles.map((title) => (
+                                                        <Badge key={title} variant="outline" className="gap-1 text-xs">
+                                                            <Briefcase className="h-3 w-3" />
+                                                            {title}
+                                                        </Badge>
+                                                    ))}
+                                                    {ceo.departments.map((dept) => (
+                                                        <Badge key={dept} variant="outline" className="gap-1 text-xs">
+                                                            <Network className="h-3 w-3" />
+                                                            {dept}
+                                                        </Badge>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                                        <div className="flex items-center gap-2.5">
+                                            <Mail className="h-4 w-4 text-muted-foreground shrink-0" />
+                                            <div>
+                                                <p className="text-xs text-muted-foreground">{t('common.email', 'Email')}</p>
+                                                <p className="font-medium text-foreground">{ceo.email}</p>
+                                            </div>
+                                        </div>
+                                        {ceo.phone && (
+                                            <div className="flex items-center gap-2.5">
+                                                <Phone className="h-4 w-4 text-muted-foreground shrink-0" />
+                                                <div>
+                                                    <p className="text-xs text-muted-foreground">{t('common.phone', 'Phone')}</p>
+                                                    <p className="font-medium text-foreground">{ceo.phone}</p>
+                                                </div>
+                                            </div>
+                                        )}
+                                        {ceo.joined_at && (
+                                            <div className="flex items-center gap-2.5">
+                                                <Calendar className="h-4 w-4 text-muted-foreground shrink-0" />
+                                                <div>
+                                                    <p className="text-xs text-muted-foreground">{t('companies.joinedAt', 'Assigned / Joined')}</p>
+                                                    <p className="font-medium text-foreground">{ceo.joined_at}</p>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4">
+                                    <p className="text-sm text-muted-foreground">
+                                        {t('companies.noCeoAssigned', 'No CEO / Owner is currently assigned to this company.')}
+                                    </p>
+                                    {canAssignCeo && (
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            onClick={() => setShowAssignCeoModal(true)}
+                                            className="gap-1.5 self-start sm:self-auto"
+                                        >
+                                            <Crown className="h-4 w-4" />
+                                            <span>{t('companies.assignCeo', 'Assign CEO')}</span>
+                                        </Button>
+                                    )}
+                                </div>
+                            )}
+                        </CardContent>
                     </Card>
 
                     {/* Contact Information */}
@@ -215,6 +359,17 @@ export default function ShowCompany({ company }: ShowCompanyProps) {
 
                 {/* Delete Modal */}
                 <DeleteCompanyModal company={company} showDeleteModal={showDeleteModal} setShowDeleteModal={setShowDeleteModal} />
+
+                {/* Assign CEO Modal */}
+                {canAssignCeo && (
+                    <AssignCeoModal
+                        company={company}
+                        currentCeo={ceo}
+                        availableUsers={availableUsers}
+                        open={showAssignCeoModal}
+                        onOpenChange={setShowAssignCeoModal}
+                    />
+                )}
             </div>
         </AppLayout>
     );

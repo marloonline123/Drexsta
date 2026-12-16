@@ -49,43 +49,43 @@ export interface OnboardingPresets {
     job_titles: OnboardingJobTitlePreset[];
 }
 
-export interface OnboardingRoleItem {
+export type OnboardingRoleItem = {
     id?: number | null;
     name: string;
     permissions: string[];
-}
+};
 
-export interface OnboardingDepartmentItem {
+export type OnboardingDepartmentItem = {
     id?: number | null;
     name: string;
     description: string;
     annual_budget: number;
-}
+};
 
-export interface OnboardingEmploymentTypeItem {
+export type OnboardingEmploymentTypeItem = {
     id?: number | null;
     name: string;
     description: string;
-}
+};
 
-export interface OnboardingJobTitleItem {
+export type OnboardingJobTitleItem = {
     id?: number | null;
     title: string;
     description: string;
-}
+};
 
-export interface OnboardingAbilityItem {
+export type OnboardingAbilityItem = {
     id?: number | null;
     key: string;
     label: string;
     description: string;
-}
+};
 
-export interface OnboardingApprovalPolicyItem {
+export type OnboardingApprovalPolicyItem = {
     id?: number | null;
     action: string;
     steps: string[];
-}
+};
 
 export interface OnboardingExistingUser {
     id: number;

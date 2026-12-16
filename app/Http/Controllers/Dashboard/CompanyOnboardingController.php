@@ -119,6 +119,7 @@ class CompanyOnboardingController extends BaseController
             'presets' => config('onboarding'),
             'permissionGroups' => config('permissions'),
             'existingUsers' => User::query()
+                ->whereDoesntHave('roles', fn ($q) => $q->where('name', 'System Admin')->whereNull('company_id'))
                 ->select(['id', 'name', 'username', 'email', 'phone'])
                 ->orderBy('name')
                 ->limit(100)

@@ -20,6 +20,7 @@ return [
         'create',
         'edit',
         'delete',
+        'assign_ceo',
     ],
 
     'employees' => [

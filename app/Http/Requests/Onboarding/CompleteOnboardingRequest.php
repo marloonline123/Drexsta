@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Onboarding;
 
+use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -38,7 +39,16 @@ class CompleteOnboardingRequest extends FormRequest
             $rules['phone'] = ['nullable', 'string', 'max:25', 'unique:users,phone'];
             $rules['password'] = ['required', 'string', 'min:8', 'max:100'];
         } else {
-            $rules['user_id'] = ['required', 'integer', 'exists:users,id'];
+            $rules['user_id'] = [
+                'required',
+                'integer',
+                'exists:users,id',
+                function (string $attribute, mixed $value, \Closure $fail) {
+                    if (User::find($value)?->isSystemAdmin()) {
+                        $fail('A System Admin cannot be assigned as a company CEO.');
+                    }
+                },
+            ];
         }
 
         return $rules;

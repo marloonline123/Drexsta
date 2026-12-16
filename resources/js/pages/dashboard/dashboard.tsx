@@ -53,6 +53,7 @@ export default function Dashboard({
     isSystemAdmin = false,
     systemAdminStats,
     personalStats,
+    roleStats,
     recentActivities,
     quickActions,
 }: DashboardProps) {
@@ -120,39 +121,45 @@ export default function Dashboard({
         }
     };
 
-    // Executive Level KPIs
+    // Executive Level KPIs (backed by real company data from roleStats)
+    const totalEmployees = roleStats?.team?.totalEmployees ?? 0;
+    const activeEmployees = roleStats?.team?.activeEmployees ?? 0;
+    const pendingLeaves = roleStats?.team?.pendingLeaves ?? 0;
+    const totalDepartments = roleStats?.department?.total ?? 0;
+    const activeRate = totalEmployees > 0 ? `${Math.round((activeEmployees / totalEmployees) * 100)}%` : '0%';
+
     const companyStats = [
         {
             title: t('dashboard.totalEmployees', 'Total Headcount'),
-            value: 148,
-            change: '+8.4%',
+            value: totalEmployees,
+            change: `${activeEmployees} active`,
             changeType: 'positive' as const,
-            description: 'vs last month',
+            description: 'company members',
             icon: Users,
         },
         {
             title: t('dashboard.activeEmployees', 'Active Workforce'),
-            value: 142,
-            change: '96.2%',
+            value: activeEmployees,
+            change: activeRate,
             changeType: 'positive' as const,
-            description: 'attendance today',
+            description: 'of total headcount',
             icon: CheckCircle2,
         },
         {
             title: t('dashboard.pendingLeaves', 'Pending Approvals'),
-            value: 7,
-            change: '-3',
-            changeType: 'negative' as const,
-            description: 'action required',
+            value: pendingLeaves,
+            change: pendingLeaves > 0 ? 'Pending' : 'Clear',
+            changeType: (pendingLeaves > 0 ? 'negative' : 'positive') as 'positive' | 'negative',
+            description: 'leave requests',
             icon: Calendar,
         },
         {
-            title: t('dashboard.monthlyPayroll', 'Monthly Payroll Disbursal'),
-            value: '$312,850',
-            change: '+2.8%',
+            title: t('dashboard.totalDepartments', 'Departments'),
+            value: totalDepartments,
+            change: `${roleStats?.department?.active ?? 0} active`,
             changeType: 'positive' as const,
-            description: 'allocated for this cycle',
-            icon: DollarSign,
+            description: 'organizational units',
+            icon: Building2,
         },
     ];
 

@@ -18,8 +18,6 @@ interface JobPostingsCreateProps {
 }
 
 export default function JobPostingsCreate({ requisitions, employmentTypes, jobTitles }: JobPostingsCreateProps) {
-  console.log('requisitions', requisitions);
-  
   const { data, setData, post, processing, errors } = useForm<JobPostingForm>({
     job_requisition_id: 0,
     job_title_id: 0,

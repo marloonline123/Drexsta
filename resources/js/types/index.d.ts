@@ -2,6 +2,7 @@ import { LucideIcon } from 'lucide-react';
 import type { Config } from 'ziggy-js';
 import { User } from './user';
 
+export type { User };
 export type { Employee } from './employees';
 export type { JobApplication, JobApplicationForm } from './job-applications';
 

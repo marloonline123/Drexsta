@@ -172,14 +172,14 @@ export default function Filter({
                 if (field.type === 'text') {
                     const value = filters[name] ?? '';
                     return (
-                        <div key={name} className={cn('relative flex-1 min-w-[200px]', field.className)}>
+                        <div key={name} className={cn('relative flex flex-1 items-center min-w-[200px]', field.className)}>
                             <Search className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                             <Input
                                 value={value}
                                 onChange={(e) => updateField(name, e.target.value)}
                                 placeholder={field.placeholder ?? t('common.search', 'Search...')}
                                 aria-label={field.label ?? field.placeholder ?? name}
-                                className="h-9 ps-9 pe-8 bg-background border-border/80 text-sm transition-colors focus-visible:ring-1"
+                                className="mt-0 h-9 ps-9 pe-8 bg-background border-border/80 text-sm transition-colors focus-visible:ring-1"
                             />
                             {value && (
                                 <button
@@ -197,14 +197,14 @@ export default function Filter({
 
                 if (field.type === 'date' || field.type === 'number') {
                     return (
-                        <div key={name} className={cn('w-full sm:w-auto sm:min-w-[160px]', field.className)}>
+                        <div key={name} className={cn('flex items-center w-full sm:w-auto sm:min-w-[160px]', field.className)}>
                             <Input
                                 type={field.type}
                                 value={filters[name] ?? ''}
                                 onChange={(e) => updateField(name, e.target.value)}
                                 placeholder={field.placeholder}
                                 aria-label={field.label ?? field.placeholder ?? name}
-                                className="h-9 bg-background border-border/80 text-sm"
+                                className="mt-0 h-9 bg-background border-border/80 text-sm"
                             />
                         </div>
                     );
@@ -219,7 +219,7 @@ export default function Filter({
                         >
                             <SelectTrigger
                                 className={cn(
-                                    'h-9 w-full sm:w-[175px] bg-background border-border/80 text-sm',
+                                    'mt-0 h-9 w-full sm:w-[175px] bg-background border-border/80 text-sm',
                                     field.className
                                 )}
                             >
@@ -279,7 +279,7 @@ export default function Filter({
                     className="h-9 px-2.5 gap-1.5 text-xs text-muted-foreground hover:text-foreground active:scale-[0.97] transition-transform shrink-0 self-start sm:self-auto"
                 >
                     <X className="h-3.5 w-3.5" />
-                    <span>{t('common.clearFilters', 'Reset')}</span>
+                    <span>{t('main.reset', 'Reset')}</span>
                     {/* {activeCount > 0 && (
                         <Badge variant="secondary" className="h-4 px-1.5 text-[10px] font-semibold">
                             {activeCount}

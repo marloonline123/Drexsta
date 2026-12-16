@@ -1,6 +1,5 @@
 import { Head } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
-import { type BreadcrumbItem } from '@/types';
 import { Button } from '@/components/ui/button';
 import { JobTitle } from '@/types/job-titles';
 import { PaginatedData } from '@/types/global';
@@ -23,22 +22,11 @@ interface JobTitlesIndexProps {
 export default function JobTitlesIndex({ jobTitles }: JobTitlesIndexProps) {
     const jobTitlesData = jobTitles?.data ?? [];
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-    const { translate } = useTranslation(); 
-    const { can } = usePermissions();   
+    const { translate } = useTranslation();
+    const { can } = usePermissions();
 
-    const breadcrumbs: BreadcrumbItem[] = [
-        {
-            title: translate('nav.dashboard'),
-            href: route('dashboard.index'),
-        },
-        {
-            title: translate('job_titles.title'),
-            href: route('dashboard.job-titles.index'),
-        },
-    ];
-    
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <AppLayout>
             <Head title="Job Titles - Administration" />
 
             <div className="flex-1 space-y-6 p-6">
@@ -59,7 +47,7 @@ export default function JobTitlesIndex({ jobTitles }: JobTitlesIndexProps) {
                             </Button>
                         )
                     }
-                
+
                 />
 
                 {/* Filters and Search */}
@@ -68,8 +56,8 @@ export default function JobTitlesIndex({ jobTitles }: JobTitlesIndexProps) {
                     fields={{
                         search: { type: 'text', placeholder: translate('job_titles.searchPlaceholder') },
                         status: {
-                            type: 'select', 
-                            placeholder: translate('main.select'), 
+                            type: 'select',
+                            placeholder: translate('main.select'),
                             options: [
                                 { value: 'all', label: translate('main.all') },
                                 { value: 'active', label: translate('main.active') },
@@ -83,14 +71,14 @@ export default function JobTitlesIndex({ jobTitles }: JobTitlesIndexProps) {
                 <ResourceList
                     dataLenght={jobTitlesData.length}
                     filled={
-                        <JobTitlesList 
-                            jobTitles={jobTitlesData} 
+                        <JobTitlesList
+                            jobTitles={jobTitlesData}
                         />
                     }
                     empty={
-                        <EmptyResource 
+                        <EmptyResource
                             icon={BadgeCheck}
-                            title={translate('common.noData')}
+                            title={translate('main.noData')}
                             description={translate('job_titles.emptyDescription')}
                         />
                     }

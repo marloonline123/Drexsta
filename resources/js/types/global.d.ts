@@ -13,6 +13,8 @@ export interface PaginationMeta  {
         per_page: number;
         to: number | null;
         total: number;
+        employees_count?: number;
+        active_departments_count?: number;
     };
 
 export interface PaginationLinks {

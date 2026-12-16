@@ -43,7 +43,7 @@ export interface JobPosting {
   applications_count?: number;
 }
 
-export interface JobPostingForm {
+export type JobPostingForm = {
   job_requisition_id: number;
   job_title_id: number;
   title: string;
@@ -52,7 +52,7 @@ export interface JobPostingForm {
   location: string;
   min_salary: string;
   max_salary: string;
-  employment_type_id: number;
+  employment_type_id: number | '';
   target_start_date: string;
   closing_date: string;
   status: 'draft' | 'open' | 'closed';
@@ -61,4 +61,4 @@ export interface JobPostingForm {
   experience_years: number | '';
   education_level: string;
   is_remote: boolean;
-}
+};

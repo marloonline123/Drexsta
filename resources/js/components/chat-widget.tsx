@@ -2,7 +2,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
@@ -237,7 +236,7 @@ export function ChatWidget() {
                                 </div>
                             </div>
                             
-                            <ScrollArea className="flex-1">
+                            <div className="flex-1 overflow-y-auto">
                                 {/* Recent Conversations */}
                                 <div className="p-2">
                                     <p className="text-xs font-medium text-muted-foreground mb-2 px-2">{t('chat.recent').toUpperCase()}</p>
@@ -333,7 +332,7 @@ export function ChatWidget() {
                                         ))}
                                     </div>
                                 </div>
-                            </ScrollArea>
+                            </div>
                         </>
                     ) : (
                         // Chat View
@@ -382,7 +381,7 @@ export function ChatWidget() {
                                 </div>
                                 
                                 {/* Messages */}
-                                <ScrollArea className="flex-1 p-4">
+                                <div className="flex-1 overflow-y-auto p-4">
                                     <div className="space-y-4">
                                         {selectedConv.messages.map((msg) => (
                                             <div
@@ -407,7 +406,7 @@ export function ChatWidget() {
                                         ))}
                                         <div ref={messagesEndRef} />
                                     </div>
-                                </ScrollArea>
+                                </div>
                                 
                                 {/* Message Input */}
                                 <div className="p-4 border-t">

@@ -20,7 +20,10 @@ use Inertia\Inertia;
 
 class JobPostingController extends BaseController
 {
-    function __construct(protected JobPostingService $jobPostingService) {}
+    public function __construct(protected JobPostingService $jobPostingService)
+    {
+        parent::__construct();
+    }
 
     /**
      * Display a listing of the job postings.
@@ -30,7 +33,8 @@ class JobPostingController extends BaseController
         $this->authorize('viewAny', JobPosting::class);
         $postings = JobPosting::with(['jobRequisition.department', 'jobRequisition.jobTitle', 'jobTitle'])
             ->latest()
-            ->paginate(12);
+            ->paginate($this->perPage)
+            ->withQueryString();
 
         return Inertia::render('dashboard/job-postings/index', [
             'postings' => JobPostingResource::collection($postings),
@@ -66,6 +70,7 @@ class JobPostingController extends BaseController
         $requisition = JobRequisition::findOrFail($data['job_requisition_id']);
         try {
             $this->jobPostingService->create($data, $requisition, $requisition->company);
+
             return redirect()->route('dashboard.job-postings.index')
                 ->with('success', 'Job posting created successfully.');
         } catch (\Exception $e) {

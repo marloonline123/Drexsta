@@ -139,4 +139,49 @@ class SystemAdminDashboardAndQuotaTest extends TestCase
         $this->assertTrue($creator->hasSystemOrCompanyPermission('companies.create'));
         $this->assertSame(2, $creator->company_creation_remaining);
     }
+
+    public function test_system_admin_cannot_be_assigned_as_company_ceo_and_company_has_only_one_ceo(): void
+    {
+        $admin = $this->createSystemAdmin();
+        $firstCeo = User::factory()->create(['username' => 'first.ceo', 'email_verified_at' => now()]);
+        $secondCeo = User::factory()->create(['username' => 'second.ceo', 'email_verified_at' => now()]);
+
+        $company = Company::create([
+            'name' => 'Single CEO Co',
+            'slug' => 'single-ceo-co',
+            'industry' => 'Technology & SaaS',
+            'created_by' => $admin->id,
+            'is_active' => true,
+            'onboarding_step' => 8,
+            'onboarding_completed_at' => now(),
+        ]);
+
+        // Assigning System Admin as CEO must fail validation
+        $this->actingAs($admin)
+            ->post(route('dashboard.companies.assign-ceo', $company), [
+                'mode' => 'existing',
+                'user_id' => $admin->id,
+            ])
+            ->assertSessionHasErrors('user_id');
+
+        // Assign first CEO
+        $this->actingAs($admin)
+            ->post(route('dashboard.companies.assign-ceo', $company), [
+                'mode' => 'existing',
+                'user_id' => $firstCeo->id,
+            ])
+            ->assertRedirect();
+
+        // Assign second CEO -> first CEO loses CEO role for this company
+        $this->actingAs($admin)
+            ->post(route('dashboard.companies.assign-ceo', $company), [
+                'mode' => 'existing',
+                'user_id' => $secondCeo->id,
+            ])
+            ->assertRedirect();
+
+        app(PermissionRegistrar::class)->setPermissionsTeamId($company->id);
+        $this->assertFalse($firstCeo->fresh()->hasRole('CEO'));
+        $this->assertTrue($secondCeo->fresh()->hasRole('CEO'));
+    }
 }

@@ -4,6 +4,8 @@ namespace App\Policies;
 
 use App\Models\Company;
 use App\Models\User;
+use Spatie\Permission\Exceptions\PermissionDoesNotExist;
+use Spatie\Permission\PermissionRegistrar;
 
 class CompanyPolicy
 {
@@ -42,6 +44,37 @@ class CompanyPolicy
     public function delete(User $user, Company $company): bool
     {
         return $user->hasSystemOrCompanyPermission('companies.delete');
+    }
+
+    public function assignCeo(User $user, Company $company): bool
+    {
+        if ($user->isSystemAdmin()) {
+            return true;
+        }
+
+        $registrar = app(PermissionRegistrar::class);
+        $originalTeamId = $registrar->getPermissionsTeamId();
+
+        $permission = system_permissions('companies')->assign_ceo ?? 'companies.assign_ceo';
+
+        try {
+            $registrar->setPermissionsTeamId(null);
+            $globalClone = clone $user;
+            $globalClone->unsetRelation('roles')->unsetRelation('permissions');
+            if ($globalClone->hasPermissionTo($permission)) {
+                return true;
+            }
+
+            $registrar->setPermissionsTeamId($company->id);
+            $companyClone = clone $user;
+            $companyClone->unsetRelation('roles')->unsetRelation('permissions');
+
+            return $companyClone->hasPermissionTo($permission);
+        } catch (PermissionDoesNotExist) {
+            return false;
+        } finally {
+            $registrar->setPermissionsTeamId($originalTeamId);
+        }
     }
 
     public function restore(User $user, Company $company): bool

@@ -53,7 +53,6 @@
         "website": "Website",
         "taxId": "Tax ID",
         "establishedDate": "Established Date",
-
         "totalCompanies": "Total Companies",
         "activeCompanies": "Active Companies",
         "employeesCount": "Employees",
@@ -142,7 +141,6 @@
         "offline": "offline",
         "lastSeen": "Last seen"
     },
-
     "employmentTypes": {
         "title": "Employment Types",
         "description": "Manage different employment types and their configurations",
@@ -203,9 +201,6 @@
             "description": "Description",
             "company": "Company"
         },
-        "empty": {
-            "description": "No description provided"
-        },
         "form": {
             "labels": {
                 "title": "Employment Type Name",
@@ -223,7 +218,6 @@
             }
         }
     },
-
     "jobTitles": {
         "title": "Job Titles",
         "description": "Manage job titles and their configurations",
@@ -279,9 +273,6 @@
             "createdAt": "Created At",
             "description": "Description",
             "company": "Company"
-        },
-        "empty": {
-            "description": "No description provided"
         },
         "form": {
             "labels": {

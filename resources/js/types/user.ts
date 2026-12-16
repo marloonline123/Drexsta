@@ -11,6 +11,7 @@ export type User = {
     avatar?: string;
     email_verified_at: string | null;
     department_role?: string;
+    position?: string;
     activeCompany: Company;
     phone?: string;
     roles: Role[];

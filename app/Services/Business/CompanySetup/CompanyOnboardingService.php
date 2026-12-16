@@ -19,6 +19,7 @@ use App\Services\Shared\FileService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 use Spatie\Permission\PermissionRegistrar;
 
 class CompanyOnboardingService
@@ -462,6 +463,11 @@ class CompanyOnboardingService
                 ]);
             } else {
                 $owner = User::findOrFail($payload['user_id']);
+                if ($owner->isSystemAdmin()) {
+                    throw ValidationException::withMessages([
+                        'user_id' => 'A System Admin cannot be assigned as a company CEO.',
+                    ]);
+                }
                 if (! $owner->active_company_id) {
                     $owner->update(['active_company_id' => $company->id]);
                 }
@@ -509,6 +515,14 @@ class CompanyOnboardingService
                     $ceoRole->syncPermissions($ceoPreset['permissions']);
                 }
             }
+
+            // Ensure a company only ever has one CEO
+            DB::table('model_has_roles')
+                ->where('role_id', $ceoRole->id)
+                ->where('company_id', $company->id)
+                ->where('model_type', User::class)
+                ->where('model_id', '!=', $owner->id)
+                ->delete();
 
             $owner->unsetRelation('roles')->unsetRelation('permissions');
             $owner->assignRole($ceoRole);

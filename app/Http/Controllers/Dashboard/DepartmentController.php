@@ -13,6 +13,11 @@ use Inertia\Inertia;
 
 class DepartmentController extends BaseController
 {
+    public function __construct()
+    {
+        parent::__construct();
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -25,7 +30,7 @@ class DepartmentController extends BaseController
             ->search(request('search'), ['name', 'description'])
             ->filterBy('departments.is_active', request()->has('status') ? request('status') === 'active' : null)
             ->latest()
-            ->paginate(12)
+            ->paginate($this->perPage)
             ->withQueryString() ?? [];
 
         $activeDepartmentsCount = $company?->departments()->active()->count();
@@ -74,6 +79,7 @@ class DepartmentController extends BaseController
     {
         $this->authorize('view', $department);
         $department->load('managerRelation', 'employees');
+
         return Inertia::render('dashboard/departments/show', [
             'department' => (new DepartmentResource($department))->resolve(),
         ]);
@@ -91,7 +97,7 @@ class DepartmentController extends BaseController
 
         return Inertia::render('dashboard/departments/edit', [
             'department' => (new DepartmentResource($department))->resolve(),
-            'employees' => UserResource::collection($employees)->resolve()
+            'employees' => UserResource::collection($employees)->resolve(),
         ]);
     }
 

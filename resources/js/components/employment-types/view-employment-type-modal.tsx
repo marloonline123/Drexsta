@@ -1,4 +1,4 @@
-import SharedModal from '@/components/shared/shared-modal';
+import BaseModal from '@/components/shared/base-modal';
 import { EmploymentType } from '@/types/employment-types';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,7 +15,7 @@ interface ViewEmploymentTypeModalProps {
 export default function ViewEmploymentTypeModal({ employmentType, open, onOpenChange }: ViewEmploymentTypeModalProps) {
     const { translate } = useTranslation();
     return (
-        <SharedModal
+        <BaseModal
             open={open}
             onOpenChange={onOpenChange}
             title={translate('employment_types.modals.view.title')}

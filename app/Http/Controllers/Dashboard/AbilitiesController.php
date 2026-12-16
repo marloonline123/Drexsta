@@ -10,6 +10,11 @@ use Inertia\Inertia;
 
 class AbilitiesController extends BaseController
 {
+    public function __construct()
+    {
+        parent::__construct();
+    }
+
     /**
      * Display the abilities management page.
      */
@@ -18,7 +23,7 @@ class AbilitiesController extends BaseController
         $this->authorize('viewAny', Ability::class);
         $abilities = Ability::search(request()->input('search'), ['key', 'label', 'description'])
             ->latest()
-            ->paginate(12)
+            ->paginate($this->perPage)
             ->withQueryString();
 
         $abilitiesCollection = AbilityResource::collection($abilities);
@@ -36,6 +41,7 @@ class AbilitiesController extends BaseController
         $this->authorize('create', Ability::class);
         $data = $request->validated();
         Ability::create($data);
+
         return back()->with('success', 'Ability created successfully');
     }
 
@@ -47,6 +53,7 @@ class AbilitiesController extends BaseController
         $this->authorize('update', $ability);
         $data = $request->validated();
         $ability->update($data);
+
         return back()->with('success', 'Ability updated successfully');
     }
 
@@ -57,6 +64,7 @@ class AbilitiesController extends BaseController
     {
         $this->authorize('delete', $ability);
         $ability->delete();
+
         return back()->with('success', 'Ability deleted successfully');
     }
 }

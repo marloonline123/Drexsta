@@ -25,4 +25,24 @@ export type Company = {
     updated_at?: string;
 };
 
+export type CompanyCeoDetails = {
+    id: number;
+    name: string;
+    username: string;
+    email: string;
+    phone?: string | null;
+    profile_photo_url?: string | null;
+    joined_at?: string | null;
+    job_titles: string[];
+    departments: string[];
+};
+
+export type AssignableUserOption = {
+    id: number;
+    name: string;
+    username: string;
+    email: string;
+    phone?: string | null;
+};
+
 export type CompaniesResponse = PaginatedData<Company>;

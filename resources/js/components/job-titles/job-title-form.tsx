@@ -14,9 +14,10 @@ interface JobTitleFormProps {
     jobTitle?: JobTitle;
     method?: 'post' | 'put' | 'patch';
     onSuccess?: () => void;
+    onOpenChange: (open: boolean) => void;
 }
 
-export default function JobTitleForm({ action, jobTitle, method = 'post', onSuccess }: JobTitleFormProps) {
+export default function JobTitleForm({ action, jobTitle, method = 'post', onSuccess, onOpenChange }: JobTitleFormProps) {
     const { translate } = useTranslation();
     return (
         <Form action={action} method={method} onSuccess={onSuccess}>
@@ -52,9 +53,9 @@ export default function JobTitleForm({ action, jobTitle, method = 'post', onSucc
 
                     {/* Form Actions */}
                     <div className="flex items-center justify-end gap-4 border-t pt-6">
-                        <Link href="/dashboard/job-titles" className={buttonVariants({ variant: 'outline' })}>
+                        <Button type="button" onClick={() => onOpenChange(false)} variant="outline">
                             {translate('job_titles.form.actions.cancel')}
-                        </Link>
+                        </Button>
                         <Button type="submit" disabled={processing}>
                             <Save className="mr-2 h-4 w-4" />
                             {processing ? translate('job_titles.form.actions.saving') : jobTitle ? translate('job_titles.form.actions.update') : translate('job_titles.form.actions.create')}
